@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-family: 'Rubik', 'Arial', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    direction: rtl;
+    text-align: right;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    direction: rtl;
+    text-align: right;
+    background: radial-gradient(circle at 18% 12%, #fff8e7 0%, #eef4ff 42%, #e0eaff 75%, #f5ecff 100%);
+    color: #1e1b4b;
+    font-family: 'Rubik', 'Arial', system-ui, sans-serif;
+  }
+}
+
+/* STRICT LTR isolation for mathematical equations inside RTL Hebrew prose */
+.math-ltr {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Tactile 3D arcade buttons */
+.btn-3d {
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.1s ease, filter 0.15s ease;
+  will-change: transform;
+}
+.btn-3d:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px) !important;
+}
+
+/* Glassmorphism cards */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 12px 32px -8px rgba(49, 46, 129, 0.14),
+    0 4px 10px -2px rgba(49, 46, 129, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Floating island shimmer */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.animate-float-slow {
+  animation: floatSlow 4.2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+  50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+}
+.animate-pulse-glow {
+  animation: pulseGlow 2.2s ease-in-out infinite;
+}
+
+/* Custom crisp scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(224, 231, 255, 0.4);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.55);
+}

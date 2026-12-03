@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@layer base {
+  html, body {
+    direction: rtl;
+    text-align: right;
+    font-family: 'Rubik', 'Arial', system-ui, sans-serif;
+    background: #eef2ff;
+    color: #1e1b4b;
+    margin: 0;
+  }
+}
+
+.math-ltr {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp A4 Page Layout on Screen & in Print */
+.a4-sheet {
+  width: 210mm;
+  min-height: 296mm;
+  margin: 18px auto;
+  padding: 14mm 15mm 13mm 15mm;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(30, 27, 75, 0.14);
+  border-radius: 10px;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html, body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .a4-sheet {
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 210mm !important;
+    height: 296mm !important;
+    min-height: 296mm !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .a4-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
