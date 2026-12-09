@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-family: 'Rubik', 'Arial', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    direction: rtl;
+    text-align: right;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    direction: rtl;
+    text-align: right;
+    background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #f0f9ff 78%, #ffffff 100%);
+    color: #0f172a;
+    font-family: 'Rubik', 'Arial', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* STRICT LTR isolation for math expressions inside RTL Hebrew prose */
+.math-ltr {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Oversized chunky tactile arcade buttons for age 5.5 */
+.btn-3d {
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.1s ease, filter 0.15s ease;
+  will-change: transform;
+}
+.btn-3d:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px) !important;
+}
+
+/* Frosted Alpine Snow-Glass cards */
+.frost-panel {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 14px 36px -10px rgba(14, 116, 144, 0.18),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+@keyframes floatPlane {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+.animate-float-plane {
+  animation: floatPlane 3.6s ease-in-out infinite;
+}
+
+@keyframes pulseSky {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55); }
+  50% { box-shadow: 0 0 0 14px rgba(14, 165, 233, 0); }
+}
+.animate-pulse-sky {
+  animation: pulseSky 2s ease-in-out infinite;
+}
+
+/* Custom icy scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(186, 230, 253, 0.45);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(2, 132, 199, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 132, 199, 0.55);
+}
