@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -143,3 +143,13 @@ jobs:
           name: FamilyMathStudio-APK
           path: ${{ runner.temp }}/FamilyMathStudio.apk
           retention-days: 90
+
+      - name: Publish FamilyMathStudio.apk to GitHub Release (direct 1-tap tablet download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ needs.build-web.outputs.ota_version }}"
+          gh release create "$TAG" "${{ runner.temp }}/FamilyMathStudio.apk" \
+            --title "Family Math Studio $TAG" \
+            --notes "Automated release build for Lenovo Tab P11 (2nd Gen) (OTA + offline bundle $TAG). Download FamilyMathStudio.apk directly on the tablet." \
+            --latest || gh release upload "$TAG" "${{ runner.temp }}/FamilyMathStudio.apk" --clobber
