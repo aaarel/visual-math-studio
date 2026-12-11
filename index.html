@@ -2,98 +2,579 @@
 <html lang="he" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>סטודיו מתמטיקה ויזואלית — ליאו ורומי</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Family Math — ליאו ורומי</title>
     <style>
-      * { box-sizing: border-box; }
-      body {
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body {
         margin: 0;
-        min-height: 100vh;
-        font-family: Arial, 'Segoe UI', system-ui, sans-serif;
-        background: linear-gradient(160deg, #bae6fd 0%, #eef2ff 50%, #fdf2f8 100%);
+        height: 100dvh;
+        width: 100%;
+        overflow: hidden;
+        direction: rtl;
+        text-align: right;
+        font-family: 'Rubik', 'Segoe UI', Arial, system-ui, sans-serif;
+        background: linear-gradient(155deg, #bae6fd 0%, #e0f2fe 38%, #eef2ff 72%, #fce7f3 100%);
         color: #0f172a;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        overscroll-behavior: none;
+      }
+      .shell {
+        height: 100dvh;
+        width: 100%;
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .header {
+        text-align: center;
+      }
+      .pill {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.85);
+        border: 2px solid #fff;
+        color: #312e81;
+        font-weight: 800;
+        font-size: 13px;
+        padding: 5px 16px;
+        border-radius: 999px;
+        box-shadow: 0 4px 12px rgba(49, 46, 129, 0.08);
+        margin-bottom: 6px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+        font-weight: 900;
+        color: #1e1b4b;
+        letter-spacing: -0.02em;
+      }
+      .cards {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        align-items: stretch;
+      }
+      @media (max-width: 720px) {
+        .cards { grid-template-columns: 1fr; }
+      }
+      .kid-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-radius: 32px;
+        padding: 24px 26px;
+        text-decoration: none;
+        color: #ffffff;
+        overflow: hidden;
+        border: 4px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.28);
+        transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+        touch-action: manipulation;
+        cursor: pointer;
+      }
+      .kid-card:active { transform: scale(0.975); }
+      @media (hover: hover) and (pointer: fine) {
+        .kid-card:hover { transform: translateY(-4px); }
+      }
+      .card-leo {
+        background: linear-gradient(155deg, #0284c7 0%, #0ea5e9 46%, #38bdf8 100%);
+      }
+      .card-romi {
+        background: linear-gradient(155deg, #6d28d9 0%, #9333ea 48%, #ec4899 100%);
+      }
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        position: relative;
+        z-index: 2;
+      }
+      .age-tag {
+        background: rgba(255, 255, 255, 0.24);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .stars-badge {
+        background: rgba(15, 23, 42, 0.24);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 900;
+        direction: ltr;
+      }
+      .art-box {
+        flex: 1;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 24px;
+        position: relative;
+        z-index: 2;
+        min-height: 0;
+        padding: 6px 0;
       }
-      .wrap {
-        max-width: 920px;
-        width: 100%;
-        text-align: center;
+      .art-box svg {
+        height: min(175px, 26dvh);
+        width: auto;
+        filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.22));
+        animation: bob 3.2s ease-in-out infinite;
       }
-      h1 { font-size: 2.2rem; margin: 0 0 8px; font-weight: 900; color: #1e1b4b; }
-      p.sub { color: #475569; margin: 0 0 28px; font-weight: 700; }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 24px;
+      @keyframes bob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
       }
-      .card {
-        background: rgba(255,255,255,0.92);
-        border-radius: 28px;
-        padding: 28px 24px;
-        box-shadow: 0 18px 40px -12px rgba(30, 27, 75, 0.16);
-        border: 3px solid #fff;
-        text-align: right;
+      .card-bottom {
+        position: relative;
+        z-index: 2;
       }
-      .leo { border-color: #7dd3fc; }
-      .romi { border-color: #c4b5fd; }
-      .badge {
-        display: inline-block;
-        font-size: 12px;
-        font-weight: 800;
-        padding: 5px 12px;
-        border-radius: 999px;
-        margin-bottom: 10px;
-      }
-      .leo .badge { background: #e0f2fe; color: #0369a1; }
-      .romi .badge { background: #ede9fe; color: #5b21b6; }
-      h2 { margin: 0 0 8px; font-size: 1.6rem; font-weight: 900; }
-      .desc { color: #475569; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
-      .links { display: flex; flex-direction: column; gap: 10px; }
-      a.btn {
-        display: block;
-        text-decoration: none;
-        text-align: center;
+      .kid-name {
+        font-size: clamp(1.7rem, 3vw, 2.3rem);
         font-weight: 900;
-        font-size: 1.05rem;
-        padding: 14px 18px;
-        border-radius: 18px;
-        color: #fff;
-        transition: transform 0.12s ease;
+        margin: 0 0 4px;
+        text-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
       }
-      a.btn:hover { transform: translateY(-2px); }
-      .btn-leo-game { background: linear-gradient(135deg, #0284c7, #2563eb); border-bottom: 4px solid #1e40af; }
-      .btn-leo-print { background: linear-gradient(135deg, #f59e0b, #ea580c); border-bottom: 4px solid #9a3412; }
-      .btn-romi-game { background: linear-gradient(135deg, #7c3aed, #db2777); border-bottom: 4px solid #6b21a8; }
-      .btn-romi-print { background: linear-gradient(135deg, #0d9488, #059669); border-bottom: 4px solid #065f46; }
+      .kid-sub {
+        font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+        font-weight: 700;
+        opacity: 0.95;
+        margin: 0 0 14px;
+      }
+      .play-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 1.2rem;
+        font-weight: 900;
+        padding: 13px 18px;
+        border-radius: 20px;
+        box-shadow: 0 6px 0 rgba(15, 23, 42, 0.16);
+      }
+      .card-leo .play-cta { color: #0369a1; }
+      .card-romi .play-cta { color: #6d28d9; }
+
+      /* Subtle snowy mountain / star decoration inside cards */
+      .bg-deco {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.22;
+        z-index: 1;
+      }
+
+      /* Bottom Parent Control Bar (subtle, kid-proof 2-second hold) */
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #475569;
+      }
+      .parent-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 2px solid rgba(148, 163, 184, 0.35);
+        color: #334155;
+        font-family: inherit;
+        font-weight: 800;
+        font-size: 13px;
+        padding: 8px 14px;
+        border-radius: 16px;
+        cursor: pointer;
+        overflow: hidden;
+        touch-action: none;
+      }
+      .hold-fill {
+        position: absolute;
+        inset: 0;
+        background: rgba(14, 165, 233, 0.28);
+        transform-origin: right center;
+        transform: scaleX(0);
+        pointer-events: none;
+      }
+      .parent-hint {
+        font-size: 12px;
+        color: #0369a1;
+        font-weight: 800;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .parent-hint.show { opacity: 1; }
+
+      /* Parent OTA & Printables Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(15, 23, 42, 0.58);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal {
+        background: #ffffff;
+        width: 100%;
+        max-width: 560px;
+        border-radius: 28px;
+        border: 3px solid #bae6fd;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+        padding: 24px;
+        color: #0f172a;
+        max-height: 90dvh;
+        overflow-y: auto;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .modal-head h2 { margin: 0; font-size: 1.35rem; font-weight: 900; }
+      .close-btn {
+        background: #f1f5f9;
+        border: none;
+        border-radius: 12px;
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+      .info-box {
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 14px;
+        margin-bottom: 14px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .status-banner {
+        display: none;
+        border-radius: 16px;
+        padding: 12px 14px;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 14px;
+      }
+      .status-banner.show { display: block; }
+      .status-info { background: #e0f2fe; color: #0369a1; border: 2px solid #7dd3fc; }
+      .status-ok { background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+      .status-err { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+      .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .action-btn {
+        font-family: inherit;
+        font-weight: 900;
+        font-size: 14px;
+        padding: 13px 14px;
+        border-radius: 16px;
+        border: none;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-primary { background: #0284c7; color: #fff; border-bottom: 4px solid #0369a1; }
+      .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+      .btn-warn { background: #f1f5f9; color: #334155; border-bottom: 4px solid #cbd5e1; }
+      .btn-print-leo { background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; }
+      .btn-print-romi { background: #f3e8ff; color: #6b21a8; border: 2px solid #d8b4fe; }
+      .mono { font-family: ui-monospace, SFMono-Regular, monospace; direction: ltr; unicode-bidi: isolate; font-size: 12px; color: #475569; word-break: break-all; }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <h1>✨ סטודיו המתמטיקה הוויזואלית — ליאו ורומי ✨</h1>
-      <p class="sub">100% אופליין ב-Google Chrome · בלי אינטרנט ובלי פרסומות</p>
-      <div class="grid">
-        <div class="card leo">
-          <span class="badge">✈️ גיל 5.5 · גן חובה והכנה לכיתה א׳</span>
-          <h2>טייס פסגות השלג — ליאו</h2>
-          <p class="desc">מסגרות 5 ו-10, זיהוי כמויות במבט, חברי מספר, מגדלי 11–19, מאזני שוויון (=), צורות מסתובבות והאנגר מטוסים!</p>
-          <div class="links">
-            <a class="btn btn-leo-game" href="./leo/leo-snowy-flight.html">✈️ הפעל את משחק הטיסה של ליאו</a>
-            <a class="btn btn-leo-print" href="./leo/leo-printables.html">🖨️ מחולל דפי עבודה A4 לליאו (7 דפים)</a>
+    <div class="shell">
+      <div class="header">
+        <div class="pill">✨ Family Math Studio · 100% אופליין ✨</div>
+        <h1>מי משחק עכשיו?</h1>
+      </div>
+
+      <div class="cards">
+        <!-- LEO CARD -->
+        <a class="kid-card card-leo" href="./leo/leo-snowy-flight.html?family=1">
+          <svg class="bg-deco" viewBox="0 0 400 320" preserveAspectRatio="none">
+            <polygon points="0,320 95,165 190,320" fill="#ffffff" />
+            <polygon points="140,320 270,130 400,320" fill="#ffffff" />
+            <circle cx="65" cy="58" r="24" fill="#fde047" />
+          </svg>
+          <div class="card-top">
+            <span class="age-tag">✈️ גיל 5.5 · גן חובה</span>
+            <span class="stars-badge" id="leoStars">⭐ 0</span>
           </div>
+          <div class="art-box">
+            <!-- Crisp Red Alpine Biplane SVG -->
+            <svg viewBox="0 0 180 128" dir="ltr">
+              <line x1="92" y1="82" x2="88" y2="100" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" />
+              <line x1="116" y1="82" x2="118" y2="100" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" />
+              <circle cx="88" cy="102" r="8" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" />
+              <circle cx="118" cy="102" r="8" fill="#1e293b" stroke="#ffffff" stroke-width="2.5" />
+              <path d="M 28 60 L 20 34 Q 20 26 32 28 L 54 54 Z" fill="#ef4444" stroke="#ffffff" stroke-width="3" />
+              <line x1="86" y1="32" x2="86" y2="56" stroke="#f8fafc" stroke-width="3.5" />
+              <line x1="114" y1="32" x2="114" y2="56" stroke="#f8fafc" stroke-width="3.5" />
+              <rect x="64" y="24" width="70" height="12" rx="6" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+              <path d="M 76 54 Q 98 28 124 54 Z" fill="#e0f2fe" stroke="#ffffff" stroke-width="3" />
+              <circle cx="99" cy="45" r="9" fill="#fde68a" />
+              <path d="M 90 44 Q 99 33 108 44 Z" fill="#0369a1" />
+              <path d="M 28 58 L 128 50 Q 150 52 154 66 Q 150 82 128 84 L 32 78 Q 22 72 28 58 Z" fill="#ef4444" stroke="#ffffff" stroke-width="3" />
+              <path d="M 32 68 L 148 67" stroke="#fef2f2" stroke-width="6" stroke-linecap="round" />
+              <path d="M 78 72 L 124 72 L 116 90 Q 98 94 74 88 Z" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5" />
+              <circle cx="137" cy="60" r="3" fill="#0f172a" />
+              <path d="M 134 73 Q 141 78 147 73" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+              <ellipse cx="157" cy="66" rx="6" ry="9" fill="#fbbf24" stroke="#ffffff" stroke-width="2" />
+              <ellipse cx="164" cy="66" rx="3.5" ry="26" fill="rgba(255,255,255,0.85)" />
+            </svg>
+          </div>
+          <div class="card-bottom">
+            <h2 class="kid-name">ליאו — טייס פסגות השלג</h2>
+            <p class="kid-sub">מסגרות 10, חברי מספר, מאזני שוויון והאנגר מטוסים!</p>
+            <div class="play-cta">🛫 בוא נמריא!</div>
+          </div>
+        </a>
+
+        <!-- ROMI CARD -->
+        <a class="kid-card card-romi" href="./romi/romi-math-kingdom.html?family=1">
+          <svg class="bg-deco" viewBox="0 0 400 320" preserveAspectRatio="none">
+            <circle cx="75" cy="70" r="52" fill="#fde047" />
+            <circle cx="330" cy="240" r="95" fill="#ffffff" />
+            <circle cx="180" cy="40" r="18" fill="#ffffff" />
+          </svg>
+          <div class="card-top">
+            <span class="age-tag">🪄 גיל 8.5 · כיתה ג׳</span>
+            <span class="stars-badge" id="romiStars">⭐ 0</span>
+          </div>
+          <div class="art-box">
+            <!-- Crisp Purple Owl Mascot SVG -->
+            <svg viewBox="0 0 140 140" dir="ltr">
+              <ellipse cx="70" cy="78" rx="44" ry="48" fill="#8b5cf6" stroke="#ffffff" stroke-width="4" />
+              <polygon points="36,42 46,20 58,38" fill="#7c3aed" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+              <polygon points="104,42 94,20 82,38" fill="#7c3aed" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+              <ellipse cx="70" cy="92" rx="28" ry="28" fill="#ede9fe" />
+              <circle cx="53" cy="62" r="16" fill="#ffffff" stroke="#5b21b6" stroke-width="3" />
+              <circle cx="87" cy="62" r="16" fill="#ffffff" stroke="#5b21b6" stroke-width="3" />
+              <circle cx="55" cy="62" r="7.5" fill="#1e1b4b" />
+              <circle cx="85" cy="62" r="7.5" fill="#1e1b4b" />
+              <circle cx="57" cy="59" r="2.8" fill="#ffffff" />
+              <circle cx="87" cy="59" r="2.8" fill="#ffffff" />
+              <polygon points="70,68 62,80 78,80" fill="#fbbf24" stroke="#d97706" stroke-width="2" stroke-linejoin="round" />
+              <ellipse cx="26" cy="84" rx="12" ry="24" fill="#7c3aed" stroke="#ffffff" stroke-width="3" transform="rotate(14 26 84)" />
+              <ellipse cx="114" cy="84" rx="12" ry="24" fill="#7c3aed" stroke="#ffffff" stroke-width="3" transform="rotate(-14 114 84)" />
+              <ellipse cx="55" cy="124" rx="10" ry="6" fill="#fbbf24" />
+              <ellipse cx="85" cy="124" rx="10" ry="6" fill="#fbbf24" />
+            </svg>
+          </div>
+          <div class="card-bottom">
+            <h2 class="kid-name">רומי — ממלכת המספרים</h2>
+            <p class="kid-sub">חיבור, חיסור, כפל, חילוק בקשרים, בעיות מילוליות והנדסה!</p>
+            <div class="play-cta">👑 בואי נשחק!</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="footer">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="parentHoldBtn" class="parent-btn" type="button" aria-label="אזור הורים ועדכונים">
+            <span class="hold-fill" id="holdFill"></span>
+            <span style="position:relative;z-index:1;">⚙️ הורים ועדכונים</span>
+          </button>
+          <span id="parentHint" class="parent-hint">החזק לחוץ 2 שניות לפתיחה</span>
         </div>
-        <div class="card romi">
-          <span class="badge">🪄 גיל 8.5 · כיתה ג׳</span>
-          <h2>ממלכת המספרים — רומי</h2>
-          <p class="desc">חיבור וחיסור חכם, מספרים מצחיקים, אסטרטגיות כפל וחילוק בקשרים, בעיות מילוליות עם מודל פסים והנדסה לכיתה ג׳!</p>
-          <div class="links">
-            <a class="btn btn-romi-game" href="./romi/romi-math-kingdom.html">🏰 הפעל את ממלכת המספרים של רומי</a>
-            <a class="btn btn-romi-print" href="./romi/romi-printables.html">🖨️ מחולל דפי עבודה A4 לרומי (7 דפים)</a>
-          </div>
+        <div id="versionFoot" class="mono">offline</div>
+      </div>
+    </div>
+
+    <!-- Kid-Proof Parent OTA & Printables Modal -->
+    <div id="parentModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>⚙️ אזור הורים — עדכונים ודפי עבודה</h2>
+          <button id="closeParentBtn" class="close-btn" type="button" aria-label="סגור">✕</button>
+        </div>
+
+        <div class="info-box">
+          <div><strong>גרסת תוכן פעילה:</strong> <span id="verActive" class="mono">bundled</span></div>
+          <div><strong>מקור:</strong> <span id="verSource">מותקן באפליקציה (100% אופליין)</span></div>
+          <div><strong>שרת עדכונים (GitHub Pages):</strong> <div id="verUrl" class="mono">—</div></div>
+        </div>
+
+        <div id="otaStatus" class="status-banner"></div>
+
+        <div class="btn-row">
+          <button id="checkOtaBtn" class="action-btn btn-primary" type="button">🔄 בדוק ועדכן עכשיו</button>
+          <button id="rollbackBtn" class="action-btn btn-warn" type="button">↩️ איפוס לגרסת מקור</button>
+        </div>
+
+        <div style="font-weight:900;font-size:14px;margin:14px 0 8px;">🖨️ מחוללי דפי עבודה A4 להדפסה:</div>
+        <div class="btn-row">
+          <a class="action-btn btn-print-leo" href="./leo/leo-printables.html">✈️ דפי עבודה A4 — ליאו</a>
+          <a class="action-btn btn-print-romi" href="./romi/romi-printables.html">🏰 דפי עבודה A4 — רומי</a>
         </div>
       </div>
     </div>
+
+    <script>
+      (function () {
+        // 1. Display live star totals from localStorage on each kid's card
+        function sumStars(storageKey) {
+          try {
+            const raw = localStorage.getItem(storageKey);
+            if (!raw) return 0;
+            const parsed = JSON.parse(raw);
+            return Object.values(parsed.stageStars || {}).reduce((a, b) => a + Number(b || 0), 0);
+          } catch {
+            return 0;
+          }
+        }
+        document.getElementById('leoStars').textContent = '⭐ ' + sumStars('leo_snowy_flight_v1');
+        document.getElementById('romiStars').textContent = '⭐ ' + sumStars('romi_math_kingdom_v1');
+
+        // 2. Native Android Bridge & Version Metadata
+        const bridge = window.FamilyMathAndroid || null;
+        const verFoot = document.getElementById('versionFoot');
+        const verActive = document.getElementById('verActive');
+        const verSource = document.getElementById('verSource');
+        const verUrl = document.getElementById('verUrl');
+        const otaStatus = document.getElementById('otaStatus');
+        const checkOtaBtn = document.getElementById('checkOtaBtn');
+        const rollbackBtn = document.getElementById('rollbackBtn');
+
+        function refreshVersionUi() {
+          if (bridge && typeof bridge.getVersionInfo === 'function') {
+            try {
+              const info = JSON.parse(bridge.getVersionInfo());
+              verFoot.textContent = 'v' + (info.activeVersion || 'bundled');
+              verActive.textContent = info.activeVersion || 'bundled';
+              verSource.textContent = info.usingOta
+                ? 'עדכון OTA שמור אופליין על הטאבלט'
+                : 'גרסת בסיס בתוך ה-APK (100% אופליין)';
+              verUrl.textContent = info.otaBaseUrl || 'לא הוגדר (הפעל GitHub Pages)';
+              rollbackBtn.disabled = !info.usingOta;
+            } catch {}
+          } else {
+            verFoot.textContent = 'Chrome Offline';
+            verActive.textContent = 'local-html';
+            verSource.textContent = 'פתוח בדפדפן Chrome';
+            verUrl.textContent = 'זמין בתוך אפליקציית האנדרואיד (APK)';
+            checkOtaBtn.disabled = true;
+            rollbackBtn.disabled = true;
+          }
+        }
+        refreshVersionUi();
+
+        function showStatus(kind, msg) {
+          otaStatus.className = 'status-banner show status-' + kind;
+          otaStatus.textContent = msg;
+        }
+
+        // Native OTA status callback invoked by Kotlin OtaUpdater
+        window.__onOtaStatus = function (state, msg) {
+          if (state === 'checking' || state === 'downloading') {
+            checkOtaBtn.disabled = true;
+            showStatus('info', msg);
+          } else if (state === 'updated') {
+            showStatus('ok', msg);
+            refreshVersionUi();
+            setTimeout(() => window.location.reload(), 1100);
+          } else if (state === 'up_to_date') {
+            checkOtaBtn.disabled = false;
+            showStatus('ok', msg);
+          } else {
+            checkOtaBtn.disabled = false;
+            showStatus('err', msg);
+          }
+        };
+
+        checkOtaBtn.addEventListener('click', () => {
+          if (!bridge?.checkForUpdates) return;
+          showStatus('info', 'בודק אם יש עדכון חדש ב-GitHub...');
+          checkOtaBtn.disabled = true;
+          bridge.checkForUpdates();
+        });
+
+        rollbackBtn.addEventListener('click', () => {
+          if (!bridge?.rollbackToBundled) return;
+          bridge.rollbackToBundled();
+          showStatus('ok', 'אופס לגרסת המקור — טוען מחדש...');
+          setTimeout(() => window.location.reload(), 700);
+        });
+
+        // 3. Kid-proof 2-second hold gate to open Parent Modal
+        const holdBtn = document.getElementById('parentHoldBtn');
+        const holdFill = document.getElementById('holdFill');
+        const parentHint = document.getElementById('parentHint');
+        const parentModal = document.getElementById('parentModal');
+        const closeParentBtn = document.getElementById('closeParentBtn');
+
+        let holdTimer = null;
+        let hintTimer = null;
+
+        function cancelHold() {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          holdFill.style.transition = 'transform 0.15s ease';
+          holdFill.style.transform = 'scaleX(0)';
+        }
+
+        function startHold(e) {
+          e.preventDefault();
+          parentHint.classList.add('show');
+          clearTimeout(hintTimer);
+          hintTimer = setTimeout(() => parentHint.classList.remove('show'), 2600);
+
+          holdFill.style.transition = 'transform 1.8s linear';
+          holdFill.style.transform = 'scaleX(1)';
+          holdTimer = setTimeout(() => {
+            cancelHold();
+            refreshVersionUi();
+            parentModal.classList.add('open');
+          }, 1800);
+        }
+
+        holdBtn.addEventListener('pointerdown', startHold);
+        holdBtn.addEventListener('pointerup', cancelHold);
+        holdBtn.addEventListener('pointerleave', cancelHold);
+        holdBtn.addEventListener('pointercancel', cancelHold);
+
+        closeParentBtn.addEventListener('click', () => parentModal.classList.remove('open'));
+        parentModal.addEventListener('click', (e) => {
+          if (e.target === parentModal) parentModal.classList.remove('open');
+        });
+
+        // Android Back button support on Family Hub
+        window.__handleAndroidBack = function () {
+          if (parentModal.classList.contains('open')) {
+            parentModal.classList.remove('open');
+            return true;
+          }
+          return false;
+        };
+      })();
+    </script>
   </body>
 </html>

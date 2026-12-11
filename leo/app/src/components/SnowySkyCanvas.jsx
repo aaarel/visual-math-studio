@@ -102,6 +102,18 @@ export default function SnowySkyCanvas({ feverMode = false, trailId = null }) {
     burstListeners.add(spawnBurst);
 
     let scroll = 0;
+    let lastTs = performance.now();
+
+    const onVisChange = () => {
+      if (!document.hidden) {
+        lastTs = performance.now();
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
 
     // Draw deterministic jagged snowy mountain ridge seamlessly wrapped
     const drawMountainLayer = (offset, baseY, peakAmp, segmentW, bodyColor, snowColor) => {
@@ -187,9 +199,17 @@ export default function SnowySkyCanvas({ feverMode = false, trailId = null }) {
       ctx.fill();
     };
 
-    const tick = () => {
+    const tick = (now = performance.now()) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      // Normalize to 60Hz baseline so 120Hz Lenovo Tab P11 runs at exact smooth intended speed!
+      const dt = Math.min(Math.max((now - lastTs) / 16.6667, 0.1), 2.5);
+      lastTs = now;
+
       const isFever = feverRef.current;
-      scroll += isFever ? 0.95 : 0.38;
+      scroll += (isFever ? 0.95 : 0.38) * dt;
 
       // Sky gradient (bright crisp alpine sky, or shimmering Aurora sky during Streak Fever!)
       const grad = ctx.createLinearGradient(0, 0, 0, height);
@@ -221,7 +241,7 @@ export default function SnowySkyCanvas({ feverMode = false, trailId = null }) {
 
       // Floating fluffy alpine clouds
       for (const c of clouds) {
-        c.x -= c.speed * (isFever ? 1.8 : 1);
+        c.x -= c.speed * (isFever ? 1.8 : 1) * dt;
         if (c.x < -120) c.x = width + 90;
         drawCloud(c.x, c.y, c.scale);
       }
@@ -233,9 +253,9 @@ export default function SnowySkyCanvas({ feverMode = false, trailId = null }) {
 
       // Drifting ambient snowflakes
       for (const s of snowflakes) {
-        s.wobble += 0.025;
-        s.x += s.vx + Math.sin(s.wobble) * 0.35;
-        s.y += s.vy * (isFever ? 1.45 : 1);
+        s.wobble += 0.025 * dt;
+        s.x += (s.vx + Math.sin(s.wobble) * 0.35) * dt;
+        s.y += s.vy * (isFever ? 1.45 : 1) * dt;
         if (s.y > height + 8) {
           s.y = -8;
           s.x = Math.random() * width;
@@ -250,7 +270,7 @@ export default function SnowySkyCanvas({ feverMode = false, trailId = null }) {
       // Supersonic celebration flybys!
       for (let i = flybys.length - 1; i >= 0; i--) {
         const f = flybys[i];
-        f.x += f.vx;
+        f.x += f.vx * dt;
         f.trail.push({ x: f.x + 18, y: f.y });
         if (f.trail.length > 26) f.trail.shift();
 
@@ -290,11 +310,11 @@ export default function SnowySkyCanvas({ feverMode = false, trailId = null }) {
       // Active celebration burst particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.14;
-        p.rot += p.vrot;
-        p.life -= p.decay;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 0.14 * dt;
+        p.rot += p.vrot * dt;
+        p.life -= p.decay * dt;
         if (p.life <= 0) {
           particles.splice(i, 1);
           continue;
@@ -323,6 +343,7 @@ export default function SnowySkyCanvas({ feverMode = false, trailId = null }) {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisChange);
       burstListeners.delete(spawnBurst);
     };
   }, []);

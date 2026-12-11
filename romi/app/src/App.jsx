@@ -45,6 +45,49 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeWorld]);
 
+  const showHomeButton =
+    typeof window !== 'undefined' &&
+    (Boolean(window.FamilyMathAndroid) || window.location.search.includes('family=1'));
+
+  const handleGoHome = useCallback(() => {
+    if (window.FamilyMathAndroid?.goHome) {
+      window.FamilyMathAndroid.goHome();
+    } else {
+      window.location.href = '../index.html';
+    }
+  }, []);
+
+  // Intercept Android system Back gesture gracefully inside the Family Math APK
+  useEffect(() => {
+    window.__handleAndroidBack = () => {
+      if (shopOpen) {
+        setShopOpen(false);
+        return true;
+      }
+      if (medalsOpen) {
+        setMedalsOpen(false);
+        return true;
+      }
+      if (victoryModal) {
+        setVictoryModal(null);
+        setActiveWorld(null);
+        return true;
+      }
+      if (activeWorld) {
+        setActiveWorld(null);
+        return true;
+      }
+      if (showHomeButton) {
+        handleGoHome();
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      delete window.__handleAndroidBack;
+    };
+  }, [shopOpen, medalsOpen, victoryModal, activeWorld, showHomeButton, handleGoHome]);
+
   const showBadgeToast = useCallback((badgeId) => {
     const meta = BADGES.find((b) => b.id === badgeId);
     if (!meta) return;
@@ -209,6 +252,8 @@ export default function App() {
         progress={progress}
         streak={streak}
         inWorld={Boolean(activeWorld)}
+        showHomeButton={showHomeButton}
+        onGoHome={handleGoHome}
         onGoMap={() => {
           setActiveWorld(null);
           setVictoryModal(null);

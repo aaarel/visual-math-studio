@@ -9,16 +9,28 @@
   html {
     direction: rtl;
     text-align: right;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     margin: 0;
-    min-height: 100vh;
+    min-height: 100dvh;
     direction: rtl;
     text-align: right;
     background: radial-gradient(circle at 18% 12%, #fff8e7 0%, #eef4ff 42%, #e0eaff 75%, #f5ecff 100%);
     color: #1e1b4b;
     font-family: 'Rubik', 'Arial', system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  button, a, canvas {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -33,29 +45,50 @@
   letter-spacing: 0.01em;
 }
 
-/* Tactile 3D arcade buttons */
+/* Tactile 3D arcade buttons (hover only on mouse so Android touch never sticks!) */
 .btn-3d {
   transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.1s ease, filter 0.15s ease;
   will-change: transform;
 }
-.btn-3d:hover:not(:disabled) {
-  filter: brightness(1.04);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-3d:hover:not(:disabled) {
+    filter: brightness(1.04);
+    transform: translateY(-2px);
+  }
 }
 .btn-3d:active:not(:disabled) {
   transform: translateY(3px) !important;
 }
 
-/* Glassmorphism cards */
+/* Glassmorphism cards (auto-optimized solid frosted glass on Android tablets for 120fps!) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 2px solid rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.94);
   box-shadow:
     0 12px 32px -8px rgba(49, 46, 129, 0.14),
     0 4px 10px -2px rgba(49, 46, 129, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+@media (pointer: coarse) {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Compact vertical rhythm on 11.5" landscape tablets (~720-760px height) */
+@media (max-height: 760px) and (min-width: 768px) {
+  header.sticky {
+    padding-top: 6px !important;
+    padding-bottom: 4px !important;
+  }
+  .tablet-compact-stage {
+    padding-bottom: 16px !important;
+    padding-top: 2px !important;
+  }
 }
 
 /* Floating island shimmer */

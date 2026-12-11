@@ -233,34 +233,31 @@ export default function TenFrameRunwayZone({ stage, progress, onAnswerCorrect, o
 
           {/* STAGE 3: Vertical Teen Ten-Frames (11..19 — 1 Full Ten Tower + Loose Ones!) */}
           {problem.kind === 'teen_vertical' && (
-            <div className="space-y-5">
-              <div className="text-center space-y-1">
-                <span className="inline-block bg-indigo-100 text-indigo-800 font-black text-xs px-3 py-1 rounded-full">
+            <div className="space-y-4">
+              <div className="text-center space-y-0.5">
+                <span className="inline-block bg-indigo-100 text-indigo-800 font-black text-xs px-3 py-0.5 rounded-full">
                   🚀 הכנה לכיתה א׳ — מספרי העשרה!
                 </span>
-                <h3 className="text-2xl font-black text-slate-900">{problem.promptHe}</h3>
-                <p className="text-sm font-bold text-slate-600">
-                  מגדל שלם אחד הוא <strong className="text-sky-700">10</strong> + עוד ארגזים במגדל שלידו!
-                </p>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900">{problem.promptHe}</h3>
               </div>
 
-              <div className="bg-gradient-to-b from-sky-50 to-white rounded-3xl p-6 border-2 border-sky-200 shadow-inner">
+              <div className="bg-gradient-to-b from-sky-50 to-white rounded-3xl p-4 border-2 border-sky-200 shadow-inner">
                 <div className="flex items-end justify-center gap-6 sm:gap-10" dir="ltr">
-                  <div className="text-center space-y-2">
-                    <TenFrameSVG count={10} vertical={true} size="md" primaryColor="#0284c7" />
-                    <div className="bg-sky-600 text-white font-black text-lg px-4 py-1 rounded-xl">10</div>
+                  <div className="text-center space-y-1.5">
+                    <TenFrameSVG count={10} vertical={true} size="sm" primaryColor="#0284c7" />
+                    <div className="bg-sky-600 text-white font-black text-base px-4 py-0.5 rounded-xl">10</div>
                     <div className="text-xs font-extrabold text-sky-800" dir="rtl">עשרת אחת מלאה</div>
                   </div>
-                  <div className="text-4xl font-black text-slate-400 pb-14">+</div>
-                  <div className="text-center space-y-2">
-                    <TenFrameSVG count={problem.ones} vertical={true} size="md" primaryColor="#f59e0b" />
-                    <div className="bg-amber-500 text-white font-black text-lg px-4 py-1 rounded-xl">{problem.ones}</div>
+                  <div className="text-4xl font-black text-slate-400 pb-12">+</div>
+                  <div className="text-center space-y-1.5">
+                    <TenFrameSVG count={problem.ones} vertical={true} size="sm" primaryColor="#f59e0b" />
+                    <div className="bg-amber-500 text-white font-black text-base px-4 py-0.5 rounded-xl">{problem.ones}</div>
                     <div className="text-xs font-extrabold text-amber-800" dir="rtl">יחידות</div>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5" dir="ltr">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" dir="ltr">
                 {problem.choices.map((c) => (
                   <motion.button
                     key={c}
@@ -279,7 +276,7 @@ export default function TenFrameRunwayZone({ stage, progress, onAnswerCorrect, o
                         nudge(`מגדל אחד מלא הוא 10, ולידו יש ${problem.ones} — חבר 10 ועוד ${problem.ones}!`);
                       }
                     }}
-                    className="btn-3d bg-white hover:bg-indigo-50 border-2 border-indigo-300 border-b-[5px] hover:border-indigo-500 rounded-3xl py-5 text-4xl font-black text-slate-900 cursor-pointer"
+                    className="btn-3d bg-white hover:bg-indigo-50 border-2 border-indigo-300 border-b-[5px] hover:border-indigo-500 rounded-3xl py-4 text-4xl font-black text-slate-900 cursor-pointer"
                   >
                     <MathExpr>{c}</MathExpr>
                   </motion.button>

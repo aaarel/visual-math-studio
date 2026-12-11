@@ -137,7 +137,11 @@ export default function ParticleCanvas({ feverMode = false }) {
     let lastTs = performance.now();
 
     const frame = (ts) => {
-      const dt = Math.min((ts - lastTs) / 16.667, 2.5);
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      const dt = Math.min(Math.max((ts - lastTs) / 16.667, 0.1), 2.5);
       lastTs = ts;
 
       ctx.clearRect(0, 0, width, height);
@@ -206,11 +210,23 @@ export default function ParticleCanvas({ feverMode = false }) {
       rafId = requestAnimationFrame(frame);
     };
 
+    const onVisChange = () => {
+      if (!document.hidden) {
+        lastTs = performance.now();
+        if (!rafId) rafId = requestAnimationFrame(frame);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
     rafId = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisChange);
       listeners.delete(spawnParticles);
     };
   }, []);

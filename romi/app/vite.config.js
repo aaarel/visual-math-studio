@@ -14,10 +14,10 @@ export default defineConfig({
     viteSingleFile({ removeViteModuleLoader: true }),
   ],
   server: {
-    allowedHosts: ['.googlers.com'],
+    allowedHosts: true,
   },
   preview: {
-    allowedHosts: ['.googlers.com'],
+    allowedHosts: true,
   },
   build: {
     outDir: isPrintables ? 'dist-printables' : 'dist-game',

@@ -22,6 +22,18 @@ export default function SubitizePeakZone({ stage, progress, onAnswerCorrect, onS
   const [hidden, setHidden] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [hasHeVoice, setHasHeVoice] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const check = () => {
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      setHasHeVoice(voices.some((v) => v.lang?.toLowerCase().startsWith('he')));
+    };
+    check();
+    window.speechSynthesis.addEventListener?.('voiceschanged', check);
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', check);
+  }, []);
 
   const problem = useMemo(() => genSubitizeProblem(stage), [stage, pKey]);
 
@@ -138,14 +150,16 @@ export default function SubitizePeakZone({ stage, progress, onAnswerCorrect, onS
                   </button>
                 ))}
               </div>
-              <button
-                onClick={() => sound.speakHe(problem.promptHe)}
-                className="btn-3d bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1.5 rounded-xl border-b-2 border-sky-300 flex items-center gap-1 cursor-pointer"
-                title="הקרא שאלה"
-              >
-                <Volume2 className="w-4 h-4" />
-                <span>הקרא</span>
-              </button>
+              {hasHeVoice && (
+                <button
+                  onClick={() => sound.speakHe(problem.promptHe)}
+                  className="btn-3d bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1.5 rounded-xl border-b-2 border-sky-300 flex items-center gap-1 cursor-pointer"
+                  title="הקרא שאלה"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  <span>הקרא</span>
+                </button>
+              )}
             </div>
           )}
 

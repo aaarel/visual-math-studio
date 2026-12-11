@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Golden Sparkle Star (Romi & Leo emblem) -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M76,25 L79,32 L86,33 L81,38 L82,45 L76,42 L70,45 L71,38 L66,33 L73,32 Z" />
+    <!-- Red Airplane Body -->
+    <path
+        android:fillColor="#EF4444"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M24,54 L68,48 Q80,50 82,58 Q80,66 68,67 L26,64 Q20,60 24,54 Z" />
+    <!-- Tail Fin -->
+    <path
+        android:fillColor="#DC2626"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M25,54 L21,40 L34,51 Z" />
+    <!-- Cockpit Canopy -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M45,51 Q56,37 68,49 Z" />
+    <!-- Golden Front Wing -->
+    <path
+        android:fillColor="#FBBF24"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M46,60 L69,60 L64,71 Q54,74 44,69 Z" />
+    <!-- Propeller Blur -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M83,44 Q87,58 83,72 Q79,58 83,44 Z" />
+</vector>

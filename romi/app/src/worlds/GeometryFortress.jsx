@@ -170,13 +170,13 @@ function InteractiveAngleCanvas({
       ctx.fill();
 
       if (isHandle) {
-        // Glowing draggable knob
+        // Fat-finger & Lenovo Precision Pen friendly glowing draggable knob
         ctx.beginPath();
-        ctx.arc(ex, ey, 16, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.arc(ex, ey, 22, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.34)';
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(ex, ey, 10, 0, Math.PI * 2);
+        ctx.arc(ex, ey, 12, 0, Math.PI * 2);
         ctx.fillStyle = '#f59e0b';
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
@@ -411,7 +411,7 @@ function InteractiveTriangleCanvas({ pts, draggable = false, showLengths = false
         const rawX = ((e.clientX - rect.left) * 400) / rect.width;
         const rawY = ((e.clientY - rect.top) * 290) / rect.height;
         let best = -1;
-        let bestD = 32;
+        let bestD = 48; // Generous finger & stylus grab radius on Lenovo Tab P11
         pts.forEach((p, idx) => {
           const d = Math.hypot(p.x - rawX, p.y - rawY);
           if (d < bestD) {

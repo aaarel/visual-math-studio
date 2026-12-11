@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Volume2, VolumeX, ShoppingBag, Award, Map, Flame, Gem, Star } from 'lucide-react';
+import { Volume2, VolumeX, ShoppingBag, Award, Map, Flame, Gem, Star, Home, Maximize2 } from 'lucide-react';
 import Mascot from './Mascot.jsx';
 import { getRank, getTotalStars, DAILY_QUESTS } from '../engine/storage.js';
 import { sound } from '../engine/sound.js';
@@ -9,11 +9,22 @@ export default function TopHud({
   progress,
   streak,
   inWorld,
+  showHomeButton = false,
+  onGoHome,
   onGoMap,
   onOpenShop,
   onOpenMedals,
   onToggleMute,
 }) {
+  const isNativeAndroid = typeof window !== 'undefined' && Boolean(window.FamilyMathAndroid);
+  const toggleFullscreen = () => {
+    sound.playClick();
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
   const { current, next, pct } = getRank(progress.xp);
   const totalStars = getTotalStars(progress.stageStars);
   const claimableCount = DAILY_QUESTS.filter(
@@ -25,8 +36,21 @@ export default function TopHud({
   return (
     <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-2">
       <div className="max-w-6xl mx-auto glass-panel rounded-3xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        {/* Right side (RTL start): Back + Romi Profile & XP */}
-        <div className="flex items-center gap-3">
+        {/* Right side (RTL start): Back / Family Switch + Romi Profile & XP */}
+        <div className="flex items-center gap-2.5">
+          {!inWorld && showHomeButton && (
+            <button
+              onClick={() => {
+                sound.playClick();
+                onGoHome?.();
+              }}
+              className="btn-3d flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-indigo-900 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-2xl border-b-4 border-slate-300 cursor-pointer"
+              title="חזרה לבחירת שחקן (ליאו / רומי)"
+            >
+              <Home className="w-4 h-4" />
+              <span className="hidden sm:inline">ליאו / רומי</span>
+            </button>
+          )}
           {inWorld && (
             <button
               onClick={() => {
@@ -138,6 +162,16 @@ export default function TopHud({
           >
             {progress.muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
+          {!isNativeAndroid && (
+            <button
+              onClick={toggleFullscreen}
+              aria-label="מסך מלא"
+              title="מסך מלא"
+              className="btn-3d bg-white text-indigo-700 p-2 rounded-2xl border-2 border-indigo-200 border-b-4 cursor-pointer hidden sm:inline-flex"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
     </header>

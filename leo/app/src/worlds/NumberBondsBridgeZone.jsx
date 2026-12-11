@@ -125,46 +125,40 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
 
           {/* Interactive Shift-1 Cargo Bay (Stages 1 & 2) */}
           {problem.kind === 'shift_bond' ? (
-            <div className="bg-gradient-to-b from-amber-50/80 to-white rounded-3xl p-5 border-2 border-amber-200 shadow-inner space-y-4">
-              <div className="text-center text-xs font-extrabold text-amber-800">
-                צעצוע הזזה חכם: הזז ארגז אחד בכל פעם וראה שהשלם תמיד נשאר{' '}
-                <MathExpr className="text-sm text-amber-950">{problem.whole}</MathExpr>!
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center" dir="ltr">
+            <div className="bg-gradient-to-b from-amber-50/80 to-white rounded-3xl p-4 border-2 border-amber-200 shadow-inner space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-11 gap-2.5 items-center" dir="ltr">
                 {/* Left Wing Cargo */}
-                <div className="sm:col-span-4 bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 text-center space-y-2">
+                <div className="sm:col-span-4 bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 text-center space-y-1.5">
                   <div className="text-xs font-black text-sky-700" dir="rtl">
                     כנף כחולה ({leftWing})
                   </div>
-                  <div className="flex flex-wrap justify-center gap-1.5 min-h-[44px] items-center">
+                  <div className="flex flex-wrap justify-center gap-1 min-h-[34px] items-center">
                     {Array.from({ length: leftWing }).map((_, idx) => (
                       <motion.div
                         key={`l_${idx}`}
                         layout
-                        className="w-7 h-7 rounded-lg bg-sky-500 border-2 border-white shadow flex items-center justify-center text-white text-xs font-black"
+                        className="w-6 h-6 rounded-md bg-sky-500 border-2 border-white shadow flex items-center justify-center text-white text-[11px] font-black"
                       >
                         ❄️
                       </motion.div>
                     ))}
                   </div>
-                  <div className="text-2xl font-black text-sky-900">{leftWing}</div>
                 </div>
 
                 {/* Shift-1 Arrows */}
-                <div className="sm:col-span-3 flex sm:flex-col items-center justify-center gap-2">
+                <div className="sm:col-span-3 flex sm:flex-col items-center justify-center gap-1.5">
                   <button
                     disabled={leftWing <= 1}
                     onClick={() => {
                       sound.playPop();
                       setLeftWing((v) => Math.max(1, v - 1));
                     }}
-                    className="btn-3d bg-amber-400 disabled:bg-slate-200 text-amber-950 disabled:text-slate-400 font-black text-xs px-3 py-2 rounded-xl border-b-4 border-amber-600 disabled:border-slate-300 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+                    className="btn-3d bg-amber-400 disabled:bg-slate-200 text-amber-950 disabled:text-slate-400 font-black text-xs px-3 py-1.5 rounded-xl border-b-4 border-amber-600 disabled:border-slate-300 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <span>הזז 1</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
-                  <div className="font-black text-slate-700 text-sm bg-white px-3 py-1 rounded-full border border-slate-200">
+                  <div className="font-black text-slate-700 text-xs bg-white px-2.5 py-0.5 rounded-full border border-slate-200">
                     {leftWing} + {rightWing} = {problem.whole}
                   </div>
                   <button
@@ -173,7 +167,7 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
                       sound.playPop();
                       setLeftWing((v) => Math.min(problem.whole - 1, v + 1));
                     }}
-                    className="btn-3d bg-sky-500 disabled:bg-slate-200 text-white disabled:text-slate-400 font-black text-xs px-3 py-2 rounded-xl border-b-4 border-sky-700 disabled:border-slate-300 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+                    className="btn-3d bg-sky-500 disabled:bg-slate-200 text-white disabled:text-slate-400 font-black text-xs px-3 py-1.5 rounded-xl border-b-4 border-sky-700 disabled:border-slate-300 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>הזז 1</span>
@@ -181,35 +175,36 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
                 </div>
 
                 {/* Right Wing Cargo */}
-                <div className="sm:col-span-4 bg-orange-50 border-2 border-orange-300 rounded-2xl p-3.5 text-center space-y-2">
+                <div className="sm:col-span-4 bg-orange-50 border-2 border-orange-300 rounded-2xl p-2.5 text-center space-y-1.5">
                   <div className="text-xs font-black text-orange-700" dir="rtl">
                     כנף כתומה ({rightWing})
                   </div>
-                  <div className="flex flex-wrap justify-center gap-1.5 min-h-[44px] items-center">
+                  <div className="flex flex-wrap justify-center gap-1 min-h-[34px] items-center">
                     {Array.from({ length: rightWing }).map((_, idx) => (
                       <motion.div
                         key={`r_${idx}`}
                         layout
-                        className="w-7 h-7 rounded-lg bg-orange-500 border-2 border-white shadow flex items-center justify-center text-white text-xs font-black"
+                        className="w-6 h-6 rounded-md bg-orange-500 border-2 border-white shadow flex items-center justify-center text-white text-[11px] font-black"
                       >
                         ⭐
                       </motion.div>
                     ))}
                   </div>
-                  <div className="text-2xl font-black text-orange-900">{rightWing}</div>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-amber-200/70 flex flex-col sm:flex-row items-center justify-center gap-6">
-                <NumberBondSVG
-                  whole={problem.whole}
-                  left={problem.left}
-                  right={feedback?.done ? problem.right : '?'}
-                  highlightRight={Boolean(feedback?.done)}
-                />
-                <div className="text-center space-y-1">
-                  <div className="text-sm font-extrabold text-slate-600">התרגיל שלנו:</div>
-                  <div className="text-4xl font-black text-slate-900">
+              <div className="pt-2 border-t border-amber-200/70 flex flex-col sm:flex-row items-center justify-center gap-5">
+                <div className="w-48">
+                  <NumberBondSVG
+                    whole={problem.whole}
+                    left={problem.left}
+                    right={feedback?.done ? problem.right : '?'}
+                    highlightRight={Boolean(feedback?.done)}
+                  />
+                </div>
+                <div className="text-center space-y-0.5">
+                  <div className="text-xs font-extrabold text-slate-600">התרגיל שלנו:</div>
+                  <div className="text-3xl sm:text-4xl font-black text-slate-900">
                     <MathExpr>
                       {problem.left} + {feedback?.done ? problem.right : '?'} = {problem.whole}
                     </MathExpr>

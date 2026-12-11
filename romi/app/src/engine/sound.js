@@ -4,6 +4,12 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    if (typeof window !== 'undefined') {
+      const unlock = () => {
+        if (!this.muted) this._ensureCtx();
+      };
+      window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    }
   }
 
   _ensureCtx() {

@@ -135,21 +135,26 @@ export default function WordProblemsWorld({ stage, progress, onAnswerCorrect, on
           initial={{ opacity: 0, scale: 0.97, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, y: -12 }}
-          className="glass-panel rounded-3xl p-5 sm:p-7 space-y-5"
+          className="glass-panel rounded-3xl p-4 sm:p-6 space-y-4"
         >
-          {/* Story Card (strictly RTL right-aligned!) */}
-          <div className="bg-gradient-to-l from-purple-50 to-fuchsia-50 border-2 border-purple-200 rounded-3xl p-5 text-right">
-            <div className="inline-flex items-center gap-1.5 bg-purple-200/70 text-purple-900 font-extrabold text-xs px-3 py-1 rounded-full mb-2.5">
-              <BookOpen className="w-3.5 h-3.5" />
-              {problem.categoryHe}
+          {/* Side-by-side Story + Bar Model on landscape tablets so everything fits in 1 screen! */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            {/* Story Card (strictly RTL right-aligned!) */}
+            <div className="lg:col-span-6 bg-gradient-to-l from-purple-50 to-fuchsia-50 border-2 border-purple-200 rounded-3xl p-4 sm:p-5 text-right h-full flex flex-col justify-center">
+              <div className="inline-flex items-center gap-1.5 bg-purple-200/70 text-purple-900 font-extrabold text-xs px-3 py-1 rounded-full mb-2 w-fit">
+                <BookOpen className="w-3.5 h-3.5" />
+                {problem.categoryHe}
+              </div>
+              <p className="text-lg sm:text-xl font-extrabold text-indigo-950 leading-relaxed">
+                {problem.storyHe}
+              </p>
             </div>
-            <p className="text-xl sm:text-2xl font-extrabold text-indigo-950 leading-relaxed">
-              {problem.storyHe}
-            </p>
-          </div>
 
-          {/* Visual Bar Model */}
-          <BarModelSVG problem={problem} revealed={Boolean(feedback?.done)} />
+            {/* Visual Bar Model */}
+            <div className="lg:col-span-6">
+              <BarModelSVG problem={problem} revealed={Boolean(feedback?.done)} />
+            </div>
+          </div>
 
           {/* Step 0: Understand the Bar Model -> Step 1: Solve */}
           {step === 0 ? (

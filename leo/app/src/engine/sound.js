@@ -5,6 +5,12 @@ class FlightSoundEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    if (typeof window !== 'undefined') {
+      const unlock = () => {
+        if (!this.muted) this.ensureCtx();
+      };
+      window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    }
   }
 
   setMuted(m) {
