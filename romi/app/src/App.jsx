@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Gem, ArrowLeft, RotateCcw, Map } from 'lucide-react';
 import ParticleCanvas, { triggerBurst } from './components/ParticleCanvas.jsx';
 import TopHud from './components/TopHud.jsx';
-import WorldMap, { WORLDS } from './components/WorldMap.jsx';
+import WorldMap, { WORLDS, getNextWorldTarget } from './components/WorldMap.jsx';
 import ShopModal from './components/ShopModal.jsx';
 import MedalsModal from './components/MedalsModal.jsx';
 import Mascot from './components/Mascot.jsx';
@@ -321,37 +321,39 @@ export default function App() {
 
       {/* Stage Victory Modal */}
       <AnimatePresence>
-        {victoryModal && (
+        {victoryModal && (() => {
+          const nextWorldTarget = getNextWorldTarget(victoryModal.worldId, victoryModal.stage);
+          return (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-indigo-950/55 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-indigo-950/55 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.82, y: 24 }}
+              initial={{ scale: 0.85, y: 18 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className="bg-white rounded-3xl max-w-md w-full p-7 text-center border-4 border-amber-300 shadow-2xl space-y-4"
+              className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 text-center border-4 border-amber-300 shadow-2xl space-y-3 my-auto"
             >
-              <Mascot buddy={progress.buddy} equipped={progress.equipped} mood="celebrate" size={126} />
-              <h2 className="text-3xl font-black text-indigo-950">כל הכבוד רומי!! 🎉</h2>
-              <p className="text-slate-600 font-bold">
+              <Mascot buddy={progress.buddy} equipped={progress.equipped} mood="celebrate" size={108} />
+              <h2 className="text-2xl sm:text-3xl font-black text-indigo-950">כל הכבוד רומי!! 🎉</h2>
+              <p className="text-slate-600 font-bold text-sm sm:text-base">
                 סיימת בהצלחה את {worldMeta?.title} — שלב {victoryModal.stage}!
               </p>
 
               {/* Animated Stars */}
-              <div className="flex justify-center gap-2 py-2" dir="ltr">
+              <div className="flex justify-center gap-2 py-1" dir="ltr">
                 {[1, 2, 3].map((n) => (
                   <motion.div
                     key={n}
                     initial={{ scale: 0, rotate: -30 }}
                     animate={{ scale: 1, rotate: 0 }}
-                    transition={{ delay: n * 0.16, type: 'spring' }}
+                    transition={{ delay: n * 0.14, type: 'spring' }}
                   >
                     <Star
-                      className={`w-12 h-12 ${
+                      className={`w-11 h-11 ${
                         n <= victoryModal.stars
                           ? 'fill-amber-400 text-amber-500 drop-shadow'
                           : 'fill-slate-100 text-slate-200'
@@ -361,27 +363,31 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="flex justify-center gap-3">
-                <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-2 font-black text-sky-800 flex items-center gap-1.5">
-                  <Gem className="w-5 h-5 text-sky-500 fill-sky-300" />
+              <div className="flex justify-center gap-2.5 flex-wrap">
+                <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl px-3.5 py-1.5 font-black text-sky-800 text-sm flex items-center gap-1.5">
+                  <Gem className="w-4 h-4 text-sky-500 fill-sky-300" />
                   <span>+{victoryModal.bonusGems} אבני חן</span>
                 </div>
-                <div className="bg-purple-50 border-2 border-purple-200 rounded-2xl px-4 py-2 font-black text-purple-800">
+                <div className="bg-purple-50 border-2 border-purple-200 rounded-2xl px-3.5 py-1.5 font-black text-purple-800 text-sm">
                   +{victoryModal.bonusXp} XP
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2.5 pt-2">
-                {victoryModal.stage < 3 && (
+              <div className="flex flex-col gap-2.5 pt-1">
+                {nextWorldTarget && (
                   <button
                     onClick={() => {
                       sound.playPop();
-                      handleSelectStage(victoryModal.worldId, victoryModal.stage + 1);
+                      handleSelectStage(nextWorldTarget.world.id, nextWorldTarget.stage.num);
                     }}
-                    className="btn-3d w-full bg-gradient-to-l from-emerald-500 to-teal-500 text-white font-black text-lg py-3.5 rounded-2xl border-b-4 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer"
+                    className="btn-3d w-full bg-gradient-to-l from-emerald-500 to-teal-500 text-white font-black text-lg py-3.5 px-4 rounded-2xl border-b-4 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>לשלב הבא! (שלב {victoryModal.stage + 1})</span>
-                    <ArrowLeft className="w-5 h-5" />
+                    <span>
+                      {nextWorldTarget.isNewWorld
+                        ? `לאי הבא! ${nextWorldTarget.world.emoji} ${nextWorldTarget.world.title}`
+                        : `לשלב הבא! (שלב ${nextWorldTarget.stage.num}: ${nextWorldTarget.stage.label})`}
+                    </span>
+                    <ArrowLeft className="w-5 h-5 shrink-0" />
                   </button>
                 )}
                 <div className="grid grid-cols-2 gap-2.5">
@@ -390,7 +396,7 @@ export default function App() {
                       sound.playClick();
                       handleSelectStage(victoryModal.worldId, victoryModal.stage);
                     }}
-                    className="btn-3d bg-amber-100 text-amber-900 font-extrabold py-3 rounded-2xl border-b-4 border-amber-300 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="btn-3d bg-amber-100 text-amber-900 font-extrabold py-2.5 rounded-2xl border-b-4 border-amber-300 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>שוב!</span>
@@ -401,7 +407,7 @@ export default function App() {
                       setVictoryModal(null);
                       setActiveWorld(null);
                     }}
-                    className="btn-3d bg-indigo-100 text-indigo-900 font-extrabold py-3 rounded-2xl border-b-4 border-indigo-300 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="btn-3d bg-indigo-100 text-indigo-900 font-extrabold py-2.5 rounded-2xl border-b-4 border-indigo-300 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Map className="w-4 h-4" />
                     <span>למפת האיים</span>
@@ -410,7 +416,8 @@ export default function App() {
               </div>
             </motion.div>
           </motion.div>
-        )}
+          );
+        })()}
       </AnimatePresence>
 
       {/* Modals */}

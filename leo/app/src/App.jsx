@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Sparkles, ArrowLeft, RotateCcw, Map, Wrench } from 'lucide-react';
 import SnowySkyCanvas, { triggerBurst } from './components/SnowySkyCanvas.jsx';
 import TopHud from './components/TopHud.jsx';
-import FlightMap, { FLIGHT_ZONES } from './components/FlightMap.jsx';
+import FlightMap, { FLIGHT_ZONES, getNextFlightTarget } from './components/FlightMap.jsx';
 import HangarModal from './components/HangarModal.jsx';
 import MedalsModal from './components/MedalsModal.jsx';
 import AirplaneMascot from './components/AirplaneMascot.jsx';
@@ -12,6 +12,7 @@ import TenFrameRunwayZone from './worlds/TenFrameRunwayZone.jsx';
 import NumberBondsBridgeZone from './worlds/NumberBondsBridgeZone.jsx';
 import BalanceFlightZone from './worlds/BalanceFlightZone.jsx';
 import RadarShapesZone from './worlds/RadarShapesZone.jsx';
+import SkyAdventureZone from './worlds/SkyAdventureZone.jsx';
 import { loadProgress, saveProgress, getTotalStars, MEDALS } from './engine/storage.js';
 import { sound } from './engine/sound.js';
 
@@ -37,7 +38,7 @@ export default function App() {
   // Always start cleanly at the top when switching flight zones or returning to the map
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [activeZone]);
+  }, [activeZone, runNonce]);
 
   const showHomeButton =
     typeof window !== 'undefined' &&
@@ -111,7 +112,7 @@ export default function App() {
           const zonesPlayed = prev.zonesPlayed.includes(zoneId)
             ? prev.zonesPlayed
             : [...prev.zonesPlayed, zoneId];
-          if (zonesPlayed.length >= 5 && !newBadges.includes('all_zones')) {
+          if (zonesPlayed.length >= FLIGHT_ZONES.length && !newBadges.includes('all_zones')) {
             newBadges.push('all_zones');
             showBadgeToast('all_zones');
           }
@@ -143,8 +144,9 @@ export default function App() {
     ({ zoneId, stage, stars, badgeUnlock }) => {
       sound.playVictory();
       triggerBurst('victory');
-      const bonusCoins = stars * 8;
-      const bonusXp = stars * 18;
+      const isTurbo = zoneId === 'sky_adventure' && stage === 4;
+      const bonusCoins = stars * (isTurbo ? 14 : 9);
+      const bonusXp = stars * (isTurbo ? 26 : 18);
 
       setProgress((prev) => {
         const key = `${zoneId}:${stage}`;
@@ -160,7 +162,9 @@ export default function App() {
         };
         maybeUnlock('first_takeoff');
         maybeUnlock(badgeUnlock);
-        if (getTotalStars(nextStageStars) >= 12) maybeUnlock('stars_12');
+        const totalSt = getTotalStars(nextStageStars);
+        if (totalSt >= 12) maybeUnlock('stars_12');
+        if (totalSt >= 36) maybeUnlock('stars_36');
 
         return {
           ...prev,
@@ -256,10 +260,13 @@ export default function App() {
   };
 
   const zoneMeta = activeZone ? FLIGHT_ZONES.find((z) => z.id === activeZone.id) : null;
+  const nextFlight = victoryModal
+    ? getNextFlightTarget(victoryModal.zoneId, victoryModal.stage)
+    : null;
 
   return (
     <div dir="rtl" className="min-h-screen relative text-right">
-      {/* 60fps HiDPI Parallax Snowy Peaks & Sky Canvas */}
+      {/* 120Hz Delta-Time Parallax Snowy Peaks & Sky Canvas */}
       <SnowySkyCanvas feverMode={streak >= 4} trailId={progress.equipped?.trail} />
 
       {/* Top Cockpit HUD */}
@@ -323,46 +330,54 @@ export default function App() {
               onStageComplete={handleStageComplete}
             />
           )}
+          {activeZone.id === 'sky_adventure' && (
+            <SkyAdventureZone
+              stage={activeZone.stage}
+              progress={progress}
+              onAnswerCorrect={handleAnswerCorrect}
+              onStageComplete={handleStageComplete}
+            />
+          )}
         </div>
       )}
 
-      {/* Stage Victory Modal */}
+      {/* Stage Victory Modal (Always fits cleanly on tablets & ALWAYS offers Next Stage / Next Zone!) */}
       <AnimatePresence>
         {victoryModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.82, y: 24 }}
+              initial={{ scale: 0.85, y: 18 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 240, damping: 20 }}
-              className="bg-white rounded-3xl max-w-md w-full p-7 text-center border-4 border-sky-300 shadow-2xl space-y-4"
+              transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+              className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 text-center border-4 border-sky-300 shadow-2xl space-y-3 my-auto"
             >
               <AirplaneMascot
                 planeId={progress.plane}
                 equipped={progress.equipped}
                 mood="celebrate"
-                size={156}
+                size={118}
               />
-              <h2 className="text-3xl font-black text-slate-900">כל הכבוד קפטן ליאו!! 🎉✈️</h2>
-              <p className="text-slate-600 font-bold">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">כל הכבוד קפטן ליאו!! 🎉✈️</h2>
+              <p className="text-slate-600 font-bold text-sm sm:text-base">
                 נחתת בהצלחה ב{zoneMeta?.title} — שלב {victoryModal.stage}!
               </p>
 
-              <div className="flex justify-center gap-2 py-2" dir="ltr">
+              <div className="flex justify-center gap-2 py-1" dir="ltr">
                 {[1, 2, 3].map((n) => (
                   <motion.div
                     key={n}
                     initial={{ scale: 0, rotate: -30 }}
                     animate={{ scale: 1, rotate: 0 }}
-                    transition={{ delay: n * 0.16, type: 'spring' }}
+                    transition={{ delay: n * 0.14, type: 'spring' }}
                   >
                     <Star
-                      className={`w-12 h-12 ${
+                      className={`w-11 h-11 ${
                         n <= victoryModal.stars
                           ? 'fill-amber-400 text-amber-500 drop-shadow'
                           : 'fill-slate-100 text-slate-200'
@@ -372,36 +387,52 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="flex justify-center gap-3">
-                <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-4 py-2 font-black text-yellow-900 flex items-center gap-1.5">
-                  <Sparkles className="w-5 h-5 text-amber-500 fill-amber-300" />
+              <div className="flex justify-center gap-2.5 flex-wrap">
+                <div className="bg-yellow-50 border-2 border-yellow-300 rounded-2xl px-3.5 py-1.5 font-black text-yellow-900 text-sm flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-amber-500 fill-amber-300" />
                   <span>+{victoryModal.bonusCoins} כוכבים להאנגר</span>
                 </div>
-                <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-2 font-black text-sky-900">
+                <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl px-3.5 py-1.5 font-black text-sky-900 text-sm">
                   +{victoryModal.bonusXp} XP
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2.5 pt-2">
-                {victoryModal.stage < 3 && (
+              <div className="flex flex-col gap-2.5 pt-1">
+                {nextFlight ? (
                   <button
                     onClick={() => {
                       sound.playWhoosh();
-                      handleSelectStage(victoryModal.zoneId, victoryModal.stage + 1);
+                      handleSelectStage(nextFlight.zone.id, nextFlight.stage.num);
                     }}
-                    className="btn-3d w-full bg-gradient-to-l from-sky-500 to-emerald-500 text-white font-black text-lg py-3.5 rounded-2xl border-b-4 border-sky-700 flex items-center justify-center gap-2 cursor-pointer"
+                    className="btn-3d w-full bg-gradient-to-l from-sky-500 to-emerald-500 text-white font-black text-lg py-3.5 px-4 rounded-2xl border-b-4 border-sky-700 flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>לשלב הבא! (שלב {victoryModal.stage + 1})</span>
-                    <ArrowLeft className="w-5 h-5" />
+                    <span>
+                      {nextFlight.isNewZone
+                        ? `לתחנה הבאה! ${nextFlight.zone.emoji} ${nextFlight.zone.title}`
+                        : `לשלב הבא! (שלב ${nextFlight.stage.num}: ${nextFlight.stage.label})`}
+                    </span>
+                    <ArrowLeft className="w-5 h-5 shrink-0" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      sound.playWhoosh();
+                      handleSelectStage('sky_adventure', 4);
+                    }}
+                    className="btn-3d w-full bg-gradient-to-l from-amber-500 to-emerald-500 text-white font-black text-lg py-3.5 px-4 rounded-2xl border-b-4 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>🏆 טיסת טורבו נוספת!</span>
+                    <ArrowLeft className="w-5 h-5 shrink-0" />
                   </button>
                 )}
+
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={() => {
                       sound.playClick();
                       handleSelectStage(victoryModal.zoneId, victoryModal.stage);
                     }}
-                    className="btn-3d bg-amber-100 text-amber-900 font-extrabold py-3 rounded-2xl border-b-4 border-amber-300 flex items-center justify-center gap-1 cursor-pointer text-sm"
+                    className="btn-3d bg-amber-100 text-amber-900 font-extrabold py-2.5 rounded-2xl border-b-4 border-amber-300 flex items-center justify-center gap-1 cursor-pointer text-sm"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>שוב!</span>
@@ -412,7 +443,7 @@ export default function App() {
                       setVictoryModal(null);
                       setHangarOpen(true);
                     }}
-                    className="btn-3d bg-rose-100 text-rose-900 font-extrabold py-3 rounded-2xl border-b-4 border-rose-300 flex items-center justify-center gap-1 cursor-pointer text-sm"
+                    className="btn-3d bg-rose-100 text-rose-900 font-extrabold py-2.5 rounded-2xl border-b-4 border-rose-300 flex items-center justify-center gap-1 cursor-pointer text-sm"
                   >
                     <Wrench className="w-4 h-4" />
                     <span>האנגר</span>
@@ -423,7 +454,7 @@ export default function App() {
                       setVictoryModal(null);
                       setActiveZone(null);
                     }}
-                    className="btn-3d bg-sky-100 text-sky-900 font-extrabold py-3 rounded-2xl border-b-4 border-sky-300 flex items-center justify-center gap-1 cursor-pointer text-sm"
+                    className="btn-3d bg-sky-100 text-sky-900 font-extrabold py-2.5 rounded-2xl border-b-4 border-sky-300 flex items-center justify-center gap-1 cursor-pointer text-sm"
                   >
                     <Map className="w-4 h-4" />
                     <span>למפה</span>

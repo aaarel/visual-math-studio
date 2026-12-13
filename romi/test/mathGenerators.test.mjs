@@ -40,14 +40,24 @@ test('Make 10 / 10s / 100s generator is exact over 100 runs', () => {
   }
 });
 
-test('Funny Numbers subtraction generator always needs regrouping and computes exact answer', () => {
-  for (let i = 0; i < 100; i++) {
-    const p = genFunnyNumberSubProblem();
-    assert.equal(p.a - p.b, p.answer);
-    assert.ok(p.answer > 0);
-    assert.ok(p.aOnes < p.bOnes, 'Should require Shift 10');
-    assert.ok(p.answerChoices.includes(p.answer));
-    assert.equal(new Set(p.answerChoices).size, 4);
+test('Funny Numbers subtraction generator always needs regrouping and computes exact answer (2-digit and 3-digit)', () => {
+  for (let i = 0; i < 60; i++) {
+    const p2 = genFunnyNumberSubProblem(Math.random, 2);
+    assert.equal(p2.digits, 2);
+    assert.equal(p2.a - p2.b, p2.answer);
+    assert.ok(p2.answer > 0);
+    assert.ok(p2.aOnes < p2.bOnes, '2-digit should require Shift 10');
+    assert.ok(p2.answerChoices.includes(p2.answer));
+    assert.equal(new Set(p2.answerChoices).size, 4);
+
+    const p3 = genFunnyNumberSubProblem(Math.random, 3);
+    assert.equal(p3.digits, 3);
+    assert.equal(p3.a - p3.b, p3.answer);
+    assert.ok(p3.answer > 0);
+    assert.ok(p3.aOnes < p3.bOnes, '3-digit should require Shift 10');
+    assert.ok(p3.aTens < p3.bTens, '3-digit should require Shift 100');
+    assert.ok(p3.answerChoices.includes(p3.answer));
+    assert.equal(new Set(p3.answerChoices).size, 4);
   }
 });
 

@@ -127,8 +127,8 @@ export function genMakeTensProblem(rng = Math.random) {
 }
 
 /** Stage 2: מספרים מצחיקים — העברת עשרת ומאה (Funny Numbers / Shift 10 & 100) */
-export function genFunnyNumberSubProblem(rng = Math.random) {
-  const isThreeDigit = rng() > 0.45;
+export function genFunnyNumberSubProblem(rng = Math.random, forceDigits = null) {
+  const isThreeDigit = forceDigits === 3 ? true : forceDigits === 2 ? false : rng() > 0.45;
 
   if (!isThreeDigit) {
     const aT = randInt(4, 9, rng);
@@ -137,6 +137,10 @@ export function genFunnyNumberSubProblem(rng = Math.random) {
     const bO = randInt(aO + 1, 9, rng);
     const a = aT * 10 + aO;
     const b = bT * 10 + bO;
+    const newTensVal = (aT - 1) * 10;
+    const newOnesVal = aO + 10;
+    const diffTens = newTensVal - bT * 10;
+    const diffOnes = newOnesVal - bO;
     return {
       kind: 'funny_sub',
       digits: 2,
@@ -152,12 +156,12 @@ export function genFunnyNumberSubProblem(rng = Math.random) {
       needsHundredShift: false,
       answer: a - b,
       answerChoices: makeChoices(a - b, 4, [-10, -2, -1, 1, 2, 10, 11], rng),
-      strategyLabel: 'מספרים מצחיקים — העברת עשרת!',
-      hintHe: `אי אפשר להוריד ${bO} יחידות מ-${aO} יחידות. לחצי על עשרת אחת ב-${a} כדי להפוך אותו למספר מצחיק: ${aT - 1} עשרות ו-${aO + 10} יחידות!`,
+      strategyLabel: 'מספרים מצחיקים — פריטת עשרת (2 ספרות)',
+      hintHe: `אי אפשר להוריד ${bO} מ-${aO}! פורטים שטר אחד של 10 לעשר יחידות, אז ${a} הופך ל-\u2066${newTensVal} + ${newOnesVal}\u2069 (אותו מספר בדיוק!). עכשיו מחסרים כל חלק: \u2066${newTensVal} − ${bT * 10} = ${diffTens}\u2069 וגם \u2066${newOnesVal} − ${bO} = ${diffOnes}\u2069 → ביחד \u2066${diffTens} + ${diffOnes} = ${a - b}\u2069!`,
     };
   }
 
-  // 3-digit requiring shift 10 and/or shift 100 (e.g., 532 - 258)
+  // 3-digit requiring shift 100 and shift 10 (e.g., 532 - 258)
   const aH = randInt(4, 8, rng);
   const aT = randInt(1, 5, rng);
   const aO = randInt(1, 6, rng);
@@ -166,6 +170,12 @@ export function genFunnyNumberSubProblem(rng = Math.random) {
   const bO = randInt(aO + 1, 9, rng);
   const a = aH * 100 + aT * 10 + aO;
   const b = bH * 100 + bT * 10 + bO;
+  const newHVal = (aH - 1) * 100;
+  const newTVal = (aT + 9) * 10;
+  const newOVal = aO + 10;
+  const diffH = newHVal - bH * 100;
+  const diffT = newTVal - bT * 10;
+  const diffO = newOVal - bO;
 
   return {
     kind: 'funny_sub',
@@ -182,8 +192,8 @@ export function genFunnyNumberSubProblem(rng = Math.random) {
     needsHundredShift: true,
     answer: a - b,
     answerChoices: makeChoices(a - b, 4, [-100, -10, -2, -1, 1, 2, 10, 100], rng),
-    strategyLabel: 'מספרים מצחיקים — העברת מאה ועשרת!',
-    hintHe: `פרקי את ${a} למספר מצחיק! העבירי מאה לעשרות ועשרת ליחידות: ${aH - 1} מאות, ${aT + 9} עשרות ו-${aO + 10} יחידות — עכשיו החיסור קליל!`,
+    strategyLabel: 'מספרים מצחיקים — פריטת מאה ועשרת (3 ספרות)',
+    hintHe: `פורטים שטר של 100 לעשרות ושטר של 10 ליחידות: ${a} הופך למספר המצחיק \u2066${newHVal} + ${newTVal} + ${newOVal}\u2069 (אותו סכום בדיוק!). עכשיו מחסרים כל חלק בנפרד: \u2066${newHVal} − ${bH * 100} = ${diffH}\u2069, \u2066${newTVal} − ${bT * 10} = ${diffT}\u2069, \u2066${newOVal} − ${bO} = ${diffO}\u2069 → ביחד \u2066${a - b}\u2069!`,
   };
 }
 

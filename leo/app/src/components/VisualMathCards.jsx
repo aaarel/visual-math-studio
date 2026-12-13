@@ -356,6 +356,24 @@ export function ShapeRadarSVG({ shapeId, rotation = 0, color = '#0284c7', size =
             strokeWidth="5"
           />
         )}
+        {shapeId === 'pentagon' && (
+          <polygon
+            points="100,34 150,70 131,128 69,128 50,70"
+            fill={`${color}30`}
+            stroke={color}
+            strokeWidth="5"
+            strokeLinejoin="round"
+          />
+        )}
+        {shapeId === 'hexagon' && (
+          <polygon
+            points="100,34 145,59 145,111 100,136 55,111 55,59"
+            fill={`${color}30`}
+            stroke={color}
+            strokeWidth="5"
+            strokeLinejoin="round"
+          />
+        )}
       </g>
     </svg>
   );

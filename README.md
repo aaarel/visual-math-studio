@@ -12,7 +12,7 @@ Original visual-math games, A4 printable worksheet & tabletop card-game generato
 
 ## Phase 2: Leo (Age 5.5, Preschool / גן חובה → Entering 1st Grade)
 
-- **`leo/leo-snowy-flight.html`** — 120Hz-ready Snowy Peaks Flight Math adventure (*טייס פסגות השלג*) with parallax snowy mountains, customizable airplanes & Hangar (4 planes, 10 co-pilots/sky trails/snow gear), 5 Alpine Flight Zones × 3 stages (Subitizing 5/10 frames & 4-representation match, Ten-Frame Builder & Vertical Teen Towers 11–19, Shift-1 Number Bonds, Balance Scale `=` & Grade-1 Make-10 Bridge, Rotated Shapes Radar & Patterns).
+- **`leo/leo-snowy-flight.html`** — 120Hz-ready Snowy Peaks Flight Math adventure (*טייס פסגות השלג*) with parallax snowy mountains, customizable aircraft & Hangar (6 aircraft including Mountain Rescue Helicopter & Golden Eagle, 13 co-pilots/sky trails/snow gear), **6 Alpine Flight Zones × 4 stages (24 stages, 7–10 rounds each = 171 guided rounds + Endless Turbo Mix!)**: Subitizing 5/10/double-10 frames & 4-rep match, Ten-Frame & Teen Tower Builders (11–20), Shift-1 Number Bonds & Twin-Wing Doubles, Balance Scale `=` & Bridge UP/DOWN through 10, Rotated Shapes/Polygons/Skip-Counting (`+2/+5/+10`), and Sky Captain Adventure (Flight Snake `±1/±2`, Mini-Kakooma Triples, Visual Mini-Stories, Captain Turbo Mix).
 - **`leo/leo-printables.html`** — Offline 7-sheet A4 Hebrew preschool/1st-grade printable & tabletop game generator (Ten-Frames + Draw to 10, Number Bonds 5–10, Mini Flight Snake `±1/±2` + Mini-Sum Triples, Vertical Teens 11–19 + Visual Add/Sub, Rotated Shapes/Comparisons/Patterns, DIY Cut-and-Play 4-Suit Card Deck, Ten-Frame Runway Race & Make-10 Tic-Tac-Toe).
 - **`leo/parent-guide.md`** — 6-week foundation roadmap & 5 short video scripts.
 

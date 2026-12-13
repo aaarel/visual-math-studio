@@ -30,7 +30,9 @@ export default function AirplaneMascot({
           ? '🐶'
           : copilot === 'co_robo'
             ? '🤖'
-            : null;
+            : copilot === 'co_fox'
+              ? '🦊'
+              : null;
 
   return (
     <motion.div
@@ -62,6 +64,11 @@ export default function AirplaneMascot({
             <text x="-8" y="60" fontSize="14">✦</text>
             <text x="6" y="74" fontSize="12">★</text>
             <text x="-16" y="75" fontSize="10">✦</text>
+          </g>
+        )}
+        {trail === 'trail_lightning' && (
+          <g fill="#fde047" stroke="#f59e0b" strokeWidth="1.2">
+            <polygon points="-14,62 6,54 2,63 18,60 -2,74 3,65" />
           </g>
         )}
 
@@ -105,13 +112,25 @@ export default function AirplaneMascot({
           strokeLinejoin="round"
         />
 
-        {/* Upper Wing (Biplane / Rocket style) */}
+        {/* Upper Wing (Biplane) or Helicopter Rotor! */}
         {plane.kind === 'biplane' && (
           <g>
             <line x1="86" y1="32" x2="86" y2="56" stroke="#94a3b8" strokeWidth="3.5" />
             <line x1="114" y1="32" x2="114" y2="56" stroke="#94a3b8" strokeWidth="3.5" />
             <rect x="64" y="24" width="70" height="12" rx="6" fill={plane.primary} stroke="#ffffff" strokeWidth="2.5" />
           </g>
+        )}
+        {plane.kind === 'heli' && (
+          <g>
+            <line x1="99" y1="22" x2="99" y2="42" stroke="#475569" strokeWidth="4.5" strokeLinecap="round" />
+            <rect x="38" y="18" width="122" height="7" rx="3.5" fill="#e2e8f0" stroke="#0f172a" strokeWidth="2" />
+            <circle cx="99" cy="21.5" r="4.5" fill="#fbbf24" stroke="#0f172a" strokeWidth="1.5" />
+          </g>
+        )}
+        {gear === 'gear_crown' && (
+          <text x="99" y="20" textAnchor="middle" fontSize="18">
+            👑
+          </text>
         )}
 
         {/* Cockpit Canopy + Co-Pilot! */}
@@ -137,7 +156,7 @@ export default function AirplaneMascot({
         {/* Main Airplane Fuselage */}
         <path
           d={
-            plane.kind === 'jet' || plane.kind === 'rocket'
+            plane.kind === 'jet' || plane.kind === 'rocket' || plane.kind === 'eagle'
               ? 'M 26 60 Q 74 44 134 52 Q 158 56 164 66 Q 158 80 128 84 L 34 80 Q 22 76 26 60 Z'
               : 'M 28 58 L 128 50 Q 150 52 154 66 Q 150 82 128 84 L 32 78 Q 22 72 28 58 Z'
           }
@@ -173,7 +192,7 @@ export default function AirplaneMascot({
 
         {/* Nose Spinner + Animated Propeller Blur! */}
         <ellipse cx="157" cy="66" rx="6" ry="9" fill={plane.accent} stroke="#ffffff" strokeWidth="2" />
-        {plane.kind !== 'jet' && (
+        {plane.kind !== 'jet' && plane.kind !== 'heli' && plane.kind !== 'eagle' && (
           <g>
             <ellipse cx="164" cy="66" rx="3.5" ry="26" fill="rgba(255,255,255,0.78)" stroke="#38bdf8" strokeWidth="1.5" />
             <circle cx="164" cy="66" r="3.5" fill="#fbbf24" />

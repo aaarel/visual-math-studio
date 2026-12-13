@@ -1,32 +1,28 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lightbulb, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react';
 import AirplaneMascot from '../components/AirplaneMascot.jsx';
 import { NumberBondSVG, TenFrameSVG, MathExpr, BidiText } from '../components/VisualMathCards.jsx';
-import { genNumberBondProblem } from '../engine/leoMathGenerators.js';
+import { genNumberBondProblem, genFreshProblem, problemSignature } from '../engine/leoMathGenerators.js';
 import { sound } from '../engine/sound.js';
 
-const TOTAL_ROUNDS = 5;
+const TOTAL_ROUNDS = 7;
 
 export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect, onStageComplete }) {
   const [round, setRound] = useState(1);
   const [mistakes, setMistakes] = useState(0);
   const [pKey, setPKey] = useState(0);
-  const [leftWing, setLeftWing] = useState(3);
+  const [problem, setProblem] = useState(() => genNumberBondProblem(stage));
+  const [leftWing, setLeftWing] = useState(() => (problem.kind === 'shift_bond' ? problem.startLeft : 3));
   const [showHint, setShowHint] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
-  const problem = useMemo(() => genNumberBondProblem(stage), [stage, pKey]);
+  const timerRef = useRef(null);
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  useEffect(() => {
-    if (problem.kind === 'shift_bond') {
-      setLeftWing(problem.startLeft);
-    }
-  }, [problem]);
-
-  const advance = () => {
-    if (round >= TOTAL_ROUNDS) {
-      const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+  const advance = (curRound, curMistakes, curProblem) => {
+    if (curRound >= TOTAL_ROUNDS) {
+      const stars = curMistakes === 0 ? 3 : curMistakes <= 2 ? 2 : 1;
       onStageComplete({
         zoneId: 'bonds',
         stage,
@@ -34,16 +30,21 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
         badgeUnlock: 'bond_builder',
       });
     } else {
-      setRound((r) => r + 1);
+      const nextP = genFreshProblem(() => genNumberBondProblem(stage), problemSignature(curProblem));
+      setRound(curRound + 1);
+      setProblem(nextP);
+      if (nextP.kind === 'shift_bond') setLeftWing(nextP.startLeft);
       setPKey((k) => k + 1);
       setShowHint(false);
       setFeedback(null);
     }
   };
 
+  const targetVal = problem.kind === 'doubles_bond' ? problem.whole : problem.right;
+
   const handleAnswer = (val, e) => {
     if (feedback?.done) return;
-    if (val === problem.right) {
+    if (val === targetVal) {
       const r = e.currentTarget.getBoundingClientRect();
       onAnswerCorrect({
         zoneId: 'bonds',
@@ -59,7 +60,11 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
           </span>
         ),
       });
-      setTimeout(advance, 1050);
+      clearTimeout(timerRef.current);
+      const snapRound = round;
+      const snapMistakes = mistakes;
+      const snapProblem = problem;
+      timerRef.current = setTimeout(() => advance(snapRound, snapMistakes, snapProblem), 900);
     } else {
       sound.playGentleHint();
       setMistakes((m) => m + 1);
@@ -69,7 +74,9 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
         msg:
           problem.kind === 'shift_bond'
             ? `נסה להזיז את הארגזים בין הכנפיים עד שיש ${problem.left} בכחול — ותראה את התשובה בעיניים!`
-            : `כמעט! בדוק כמה משבצות כתומות משלימות מ-${problem.left} עד ${problem.whole}!`,
+            : problem.kind === 'doubles_bond'
+              ? `ספור את שני צידי הכנפיים ביחד: ${problem.left} וגם ${problem.right}!`
+              : `כמעט! בדוק כמה משבצות כתומות משלימות מ-${problem.left} עד ${problem.whole}!`,
       });
     }
   };
@@ -77,26 +84,28 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
   const rightWing = problem.whole - leftWing;
 
   return (
-    <div className="max-w-4xl mx-auto px-3 sm:px-6 pb-12 pt-2">
-      <div className="frost-panel rounded-3xl p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-4xl mx-auto px-3 sm:px-6 pb-8 pt-2">
+      <div className="frost-panel rounded-3xl p-3.5 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
-            🌉 גשר חברי המספר — שלב {stage}
+            🌉 גשר חברי המספר — שלב {stage} מתוך 4
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
             {stage === 1
               ? 'חברי ה-5 — משחק הזזת הארגזים!'
               : stage === 2
                 ? 'חברי ה-10 — הזז ארגזים בין הכנפיים!'
-                : 'השלם את קשר המספרים (5 עד 10)'}
+                : stage === 3
+                  ? 'השלם את קשר המספרים (6 עד 10)'
+                  : 'כנפיים תאומות! (כפולים וכמעט-כפולים)'}
           </h2>
         </div>
 
-        <div className="flex items-center gap-2" dir="ltr">
+        <div className="flex items-center gap-1.5" dir="ltr">
           {Array.from({ length: TOTAL_ROUNDS }).map((_, i) => (
             <div
               key={i}
-              className={`w-8 h-3.5 rounded-full transition-all ${
+              className={`w-6 sm:w-7 h-3 rounded-full transition-all ${
                 i < round - 1
                   ? 'bg-emerald-500'
                   : i === round - 1
@@ -114,20 +123,20 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
       <AnimatePresence mode="wait">
         <motion.div
           key={pKey}
-          initial={{ opacity: 0, scale: 0.96, y: 12 }}
+          initial={{ opacity: 0, scale: 0.97, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: -12 }}
-          className="frost-panel rounded-3xl p-5 sm:p-7 space-y-5"
+          exit={{ opacity: 0, scale: 0.97, y: -8 }}
+          transition={{ duration: 0.16 }}
+          className={`frost-panel rounded-3xl p-5 sm:p-6 space-y-4 ${feedback?.done ? 'pointer-events-none' : ''}`}
         >
           <div className="text-center">
             <h3 className="text-xl sm:text-2xl font-black text-slate-900">{problem.promptHe}</h3>
           </div>
 
           {/* Interactive Shift-1 Cargo Bay (Stages 1 & 2) */}
-          {problem.kind === 'shift_bond' ? (
+          {problem.kind === 'shift_bond' && (
             <div className="bg-gradient-to-b from-amber-50/80 to-white rounded-3xl p-4 border-2 border-amber-200 shadow-inner space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-11 gap-2.5 items-center" dir="ltr">
-                {/* Left Wing Cargo */}
                 <div className="sm:col-span-4 bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 text-center space-y-1.5">
                   <div className="text-xs font-black text-sky-700" dir="rtl">
                     כנף כחולה ({leftWing})
@@ -145,7 +154,6 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
                   </div>
                 </div>
 
-                {/* Shift-1 Arrows */}
                 <div className="sm:col-span-3 flex sm:flex-col items-center justify-center gap-1.5">
                   <button
                     disabled={leftWing <= 1}
@@ -174,7 +182,6 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
                   </button>
                 </div>
 
-                {/* Right Wing Cargo */}
                 <div className="sm:col-span-4 bg-orange-50 border-2 border-orange-300 rounded-2xl p-2.5 text-center space-y-1.5">
                   <div className="text-xs font-black text-orange-700" dir="rtl">
                     כנף כתומה ({rightWing})
@@ -212,9 +219,11 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
                 </div>
               </div>
             </div>
-          ) : (
-            /* Stage 3: Complete Number Bond + Dual-Color Ten-Frame Visual! */
-            <div className="bg-gradient-to-b from-amber-50/80 to-white rounded-3xl p-6 border-2 border-amber-200 shadow-inner flex flex-col md:flex-row items-center justify-center gap-8">
+          )}
+
+          {/* Stage 3: Complete Number Bond + Dual-Color Ten-Frame Visual */}
+          {problem.kind === 'complete_bond' && (
+            <div className="bg-gradient-to-b from-amber-50/80 to-white rounded-3xl p-5 border-2 border-amber-200 shadow-inner flex flex-col md:flex-row items-center justify-center gap-8">
               <NumberBondSVG
                 whole={problem.whole}
                 left={problem.left}
@@ -236,15 +245,53 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
             </div>
           )}
 
+          {/* Stage 4: Twin-Wing Doubles & Near-Doubles! */}
+          {problem.kind === 'doubles_bond' && (
+            <div className="bg-gradient-to-b from-amber-50/80 to-white rounded-3xl p-5 border-2 border-amber-200 shadow-inner space-y-4">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-5" dir="ltr">
+                <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5 text-center min-w-[155px] space-y-2">
+                  <div className="text-xs font-black text-sky-800" dir="rtl">כנף שמאל ({problem.left})</div>
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    {Array.from({ length: problem.left }).map((_, idx) => (
+                      <div key={idx} className="w-8 h-8 rounded-lg bg-sky-500 border-2 border-white shadow flex items-center justify-center text-white font-black">
+                        ❄️
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="text-4xl font-black text-amber-500">+</div>
+                <div className="bg-orange-50 border-2 border-orange-300 rounded-2xl p-3.5 text-center min-w-[155px] space-y-2">
+                  <div className="text-xs font-black text-orange-800" dir="rtl">כנף ימין ({problem.right})</div>
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    {Array.from({ length: problem.right }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className={`w-8 h-8 rounded-lg border-2 border-white shadow flex items-center justify-center text-white font-black ${
+                          problem.isNearDouble && idx === problem.right - 1 ? 'bg-emerald-500 ring-2 ring-emerald-300' : 'bg-orange-500'
+                        }`}
+                      >
+                        {problem.isNearDouble && idx === problem.right - 1 ? '✨' : '⭐'}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="text-center text-4xl font-black text-slate-900">
+                <MathExpr>
+                  {problem.left} + {problem.right} = {feedback?.done ? problem.whole : '?'}
+                </MathExpr>
+              </div>
+            </div>
+          )}
+
           {/* Answer Choices */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5" dir="ltr">
             {problem.choices.map((c) => (
               <motion.button
                 key={c}
-                whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={(e) => handleAnswer(c, e)}
-                className="btn-3d bg-white hover:bg-amber-50 border-2 border-amber-300 border-b-[5px] hover:border-amber-500 rounded-3xl py-5 text-4xl font-black text-slate-900 cursor-pointer"
+                className="btn-3d bg-white hover:bg-amber-50 border-2 border-amber-300 border-b-[5px] hover:border-amber-500 rounded-3xl py-4 sm:py-5 text-4xl font-black text-slate-900 cursor-pointer"
               >
                 <MathExpr>{c}</MathExpr>
               </motion.button>
@@ -252,13 +299,13 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
           </div>
 
           {/* Footer */}
-          <div className="pt-4 border-t-2 border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="pt-3 border-t-2 border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <AirplaneMascot
                 planeId={progress.plane}
                 equipped={progress.equipped}
                 mood={feedback?.ok ? 'celebrate' : feedback?.ok === false ? 'thinking' : 'idle'}
-                size={76}
+                size={72}
               />
               <div className="text-sm sm:text-base font-extrabold text-slate-700">
                 {feedback ? (
@@ -267,7 +314,11 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
                     {feedback.msg}
                   </span>
                 ) : (
-                  <span>כשמזיזים ארגז אחד מכנף לכנף — המספרים משתנים אבל השלם תמיד נשאר אותו דבר!</span>
+                  <span>
+                    {stage === 4
+                      ? 'טריק התאומים: כשזוכרים 4+4=8 או 5+5=10, כל תרגיל הופך לסופר-מהיר!'
+                      : 'כשמזיזים ארגז אחד מכנף לכנף — המספרים משתנים אבל השלם תמיד נשאר אותו דבר!'}
+                  </span>
                 )}
               </div>
             </div>
@@ -285,7 +336,7 @@ export default function NumberBondsBridgeZone({ stage, progress, onAnswerCorrect
           </div>
 
           {showHint && (
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-sm font-bold text-amber-950">
+            <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-sm font-bold text-amber-950">
               💡 <BidiText text={problem.hintHe} />
             </div>
           )}

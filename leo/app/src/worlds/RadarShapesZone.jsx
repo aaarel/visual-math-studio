@@ -1,12 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lightbulb, CheckCircle2 } from 'lucide-react';
 import AirplaneMascot from '../components/AirplaneMascot.jsx';
 import { ShapeRadarSVG, TenFrameSVG, MathExpr, BidiText } from '../components/VisualMathCards.jsx';
-import { genShapesPatternsProblem } from '../engine/leoMathGenerators.js';
+import { genShapesPatternsProblem, genFreshProblem, problemSignature } from '../engine/leoMathGenerators.js';
 import { sound } from '../engine/sound.js';
 
-const TOTAL_ROUNDS = 5;
+const TOTAL_ROUNDS = 7;
 
 function ShapeMiniIcon({ id }) {
   return (
@@ -23,14 +23,16 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
   const [round, setRound] = useState(1);
   const [mistakes, setMistakes] = useState(0);
   const [pKey, setPKey] = useState(0);
+  const [problem, setProblem] = useState(() => genShapesPatternsProblem(stage));
   const [showHint, setShowHint] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
-  const problem = useMemo(() => genShapesPatternsProblem(stage), [stage, pKey]);
+  const timerRef = useRef(null);
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  const advance = () => {
-    if (round >= TOTAL_ROUNDS) {
-      const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+  const advance = (curRound, curMistakes, curProblem) => {
+    if (curRound >= TOTAL_ROUNDS) {
+      const stars = curMistakes === 0 ? 3 : curMistakes <= 2 ? 2 : 1;
       onStageComplete({
         zoneId: 'radar',
         stage,
@@ -38,7 +40,9 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
         badgeUnlock: 'radar_hero',
       });
     } else {
-      setRound((r) => r + 1);
+      const nextP = genFreshProblem(() => genShapesPatternsProblem(stage), problemSignature(curProblem));
+      setRound(curRound + 1);
+      setProblem(nextP);
       setPKey((k) => k + 1);
       setShowHint(false);
       setFeedback(null);
@@ -53,7 +57,11 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
       isShape: true,
     });
     setFeedback({ ok: true, done: true, msg });
-    setTimeout(advance, 1000);
+    clearTimeout(timerRef.current);
+    const snapRound = round;
+    const snapMistakes = mistakes;
+    const snapProblem = problem;
+    timerRef.current = setTimeout(() => advance(snapRound, snapMistakes, snapProblem), 900);
   };
 
   const nudge = (msg) => {
@@ -64,26 +72,28 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-3 sm:px-6 pb-12 pt-2">
-      <div className="frost-panel rounded-3xl p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-4xl mx-auto px-3 sm:px-6 pb-8 pt-2">
+      <div className="frost-panel rounded-3xl p-3.5 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-black bg-rose-100 text-rose-900 px-3 py-1 rounded-full">
-            🧭 מכ"ם צורות ודפוסים — שלב {stage}
+            🧭 מכ"ם צורות ודפוסים — שלב {stage} מתוך 4
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
             {stage === 1
               ? 'צורות מסתובבות על מכ"ם המטוס!'
               : stage === 2
                 ? 'איזה מטוס סוחב יותר ארגזי שלג?'
-                : 'השלם את הדפוס על מסלול ההמראה!'}
+                : stage === 3
+                  ? 'השלם את הדפוס על מסלול ההמראה!'
+                  : 'בלש הפינות וספירה בקפיצות (+2 / +5 / +10)!'}
           </h2>
         </div>
 
-        <div className="flex items-center gap-2" dir="ltr">
+        <div className="flex items-center gap-1.5" dir="ltr">
           {Array.from({ length: TOTAL_ROUNDS }).map((_, i) => (
             <div
               key={i}
-              className={`w-8 h-3.5 rounded-full transition-all ${
+              className={`w-6 sm:w-7 h-3 rounded-full transition-all ${
                 i < round - 1
                   ? 'bg-emerald-500'
                   : i === round - 1
@@ -101,10 +111,11 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
       <AnimatePresence mode="wait">
         <motion.div
           key={pKey}
-          initial={{ opacity: 0, scale: 0.96, y: 12 }}
+          initial={{ opacity: 0, scale: 0.97, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: -12 }}
-          className="frost-panel rounded-3xl p-5 sm:p-7 space-y-5"
+          exit={{ opacity: 0, scale: 0.97, y: -8 }}
+          transition={{ duration: 0.16 }}
+          className={`frost-panel rounded-3xl p-5 sm:p-6 space-y-4 ${feedback?.done ? 'pointer-events-none' : ''}`}
         >
           <div className="text-center">
             <h3 className="text-xl sm:text-2xl font-black text-slate-900">{problem.promptHe}</h3>
@@ -112,7 +123,7 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
 
           {/* STAGE 1: Rotated 2D Shape Detective */}
           {problem.kind === 'rotated_shape' && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <ShapeRadarSVG
                 shapeId={problem.shapeId}
                 rotation={problem.rotation}
@@ -123,7 +134,6 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
                 {problem.options.map((opt) => (
                   <motion.button
                     key={opt.id}
-                    whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
                     onClick={(e) => {
                       if (feedback?.done) return;
@@ -143,9 +153,9 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
             </div>
           )}
 
-          {/* STAGE 2: Visual Comparison (Two Planes Carrying Ten-Frames) */}
+          {/* STAGE 2: Visual Comparison */}
           {problem.kind === 'visual_compare' && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" dir="ltr">
                 <div className="bg-sky-50 border-2 border-sky-300 rounded-3xl p-4 text-center space-y-2">
                   <div className="text-sm font-black text-sky-800" dir="rtl">✈️ המטוס הכחול</div>
@@ -165,7 +175,6 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
                 ].map((opt) => (
                   <motion.button
                     key={opt.id}
-                    whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={(e) => {
                       if (feedback?.done) return;
@@ -187,9 +196,9 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
             </div>
           )}
 
-          {/* STAGE 3: Pattern Completion (Icons OR Runway Numbers!) */}
+          {/* STAGE 3: Pattern Completion */}
           {(problem.kind === 'pattern_icon' || problem.kind === 'pattern_num') && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <div
                 dir="ltr"
                 className="bg-gradient-to-b from-sky-50 to-white border-2 border-sky-200 rounded-3xl p-5 flex flex-wrap items-center justify-center gap-3 shadow-inner"
@@ -211,7 +220,6 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
                 {problem.choices.map((c, idx) => (
                   <motion.button
                     key={idx}
-                    whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.94 }}
                     onClick={(e) => {
                       if (feedback?.done) return;
@@ -221,7 +229,7 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
                         nudge(problem.hintHe);
                       }
                     }}
-                    className="btn-3d bg-white hover:bg-rose-50 border-2 border-rose-200 border-b-[5px] hover:border-rose-400 rounded-3xl py-5 text-4xl font-black text-slate-900 cursor-pointer"
+                    className="btn-3d bg-white hover:bg-rose-50 border-2 border-rose-200 border-b-[5px] hover:border-rose-400 rounded-3xl py-4 sm:py-5 text-4xl font-black text-slate-900 cursor-pointer"
                   >
                     {typeof c === 'number' ? <MathExpr>{c}</MathExpr> : c}
                   </motion.button>
@@ -230,14 +238,101 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
             </div>
           )}
 
+          {/* STAGE 4A: Polygon Corners / Sides Detective (3, 4, 5, 6 sides!) */}
+          {problem.kind === 'shape_sides' && (
+            <div className="space-y-4">
+              <ShapeRadarSVG
+                shapeId={problem.shapeId}
+                rotation={problem.rotation}
+                color={problem.color}
+              />
+
+              <div className="grid grid-cols-4 gap-3.5" dir="ltr">
+                {problem.choices.map((c) => (
+                  <motion.button
+                    key={c}
+                    whileTap={{ scale: 0.94 }}
+                    onClick={(e) => {
+                      if (feedback?.done) return;
+                      if (c === problem.answer) {
+                        winRound(e, `בלש על!! ל${problem.nameHe} יש בדיוק ${problem.answer} צלעות ופינות! 🧭`);
+                      } else {
+                        nudge(problem.hintHe);
+                      }
+                    }}
+                    className="btn-3d bg-white hover:bg-rose-50 border-2 border-rose-200 border-b-[5px] hover:border-rose-400 rounded-3xl py-4 sm:py-5 text-4xl font-black text-slate-900 cursor-pointer"
+                  >
+                    <MathExpr>{c}</MathExpr>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* STAGE 4B: Visual Skip-Counting Cargo Boxes (+2, +5, +10!) */}
+          {problem.kind === 'skip_count_cargo' && (
+            <div className="space-y-4">
+              <div
+                dir="ltr"
+                className="bg-gradient-to-b from-rose-50/70 to-white border-2 border-rose-200 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-center gap-3 shadow-inner"
+              >
+                {Array.from({ length: problem.groups }).map((_, gIdx) => (
+                  <div
+                    key={gIdx}
+                    className="bg-white border-2 border-sky-300 rounded-2xl p-3 shadow-sm text-center min-w-[96px]"
+                  >
+                    {problem.groupSize === 10 ? (
+                      <TenFrameSVG count={10} size="sm" primaryColor="#0284c7" />
+                    ) : (
+                      <div className="flex flex-wrap justify-center gap-1 max-w-[84px] mx-auto py-1">
+                        {Array.from({ length: problem.groupSize }).map((_, dIdx) => (
+                          <span
+                            key={dIdx}
+                            className="w-5 h-5 rounded-full bg-amber-400 border border-amber-600 inline-block"
+                          />
+                        ))}
+                      </div>
+                    )}
+                    <div className="text-sm font-black text-sky-900 mt-1">
+                      <MathExpr>+{problem.groupSize}</MathExpr>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5" dir="ltr">
+                {problem.choices.map((c) => (
+                  <motion.button
+                    key={c}
+                    whileTap={{ scale: 0.94 }}
+                    onClick={(e) => {
+                      if (feedback?.done) return;
+                      if (c === problem.answer) {
+                        winRound(
+                          e,
+                          `אלוף הקפיצות!! ${problem.groups} קבוצות של ${problem.groupSize} זה ${problem.answer}! 🚀`
+                        );
+                      } else {
+                        nudge(problem.hintHe);
+                      }
+                    }}
+                    className="btn-3d bg-white hover:bg-rose-50 border-2 border-rose-200 border-b-[5px] hover:border-rose-400 rounded-3xl py-4 sm:py-5 text-4xl font-black text-slate-900 cursor-pointer"
+                  >
+                    <MathExpr>{c}</MathExpr>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Footer */}
-          <div className="pt-4 border-t-2 border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="pt-3 border-t-2 border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <AirplaneMascot
                 planeId={progress.plane}
                 equipped={progress.equipped}
                 mood={feedback?.ok ? 'celebrate' : feedback?.ok === false ? 'thinking' : 'idle'}
-                size={76}
+                size={72}
               />
               <div className="text-sm sm:text-base font-extrabold text-slate-700">
                 {feedback ? (
@@ -264,7 +359,7 @@ export default function RadarShapesZone({ stage, progress, onAnswerCorrect, onSt
           </div>
 
           {showHint && (
-            <div className="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 text-sm font-bold text-rose-950">
+            <div className="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 text-sm font-bold text-rose-950">
               💡 <BidiText text={problem.hintHe} />
             </div>
           )}

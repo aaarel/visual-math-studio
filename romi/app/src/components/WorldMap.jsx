@@ -91,13 +91,34 @@ export const WORLDS = [
   },
 ];
 
+/** Compute next stage or next island linearly across all worlds */
+export function getNextWorldTarget(worldId, stageNum) {
+  const wIdx = WORLDS.findIndex((w) => w.id === worldId);
+  if (wIdx < 0) return null;
+  const world = WORLDS[wIdx];
+  const nextInWorld = world.stages.find((s) => s.num === stageNum + 1);
+  if (nextInWorld) return { world, stage: nextInWorld, isNewWorld: false };
+  const nextWorld = WORLDS[wIdx + 1];
+  if (nextWorld) return { world: nextWorld, stage: nextWorld.stages[0], isNewWorld: true };
+  return null;
+}
+
 export default function WorldMap({ progress, onSelectStage }) {
-  // Recommend the next un-3-starred stage so Romi always has an instant fun button!
+  // Pass 1: First UNPLAYED stage (stars === 0) so Romi ALWAYS moves forward even if she got 1 or 2 stars!
+  // Pass 2: Once every stage has >= 1 star, suggest polishing any < 3 star stage.
   const recommended = (() => {
     for (const w of WORLDS) {
       for (const s of w.stages) {
-        const stars = progress.stageStars[`${w.id}:${s.num}`] || 0;
-        if (stars < 3) return { world: w, stage: s };
+        if ((progress.stageStars[`${w.id}:${s.num}`] || 0) === 0) {
+          return { world: w, stage: s };
+        }
+      }
+    }
+    for (const w of WORLDS) {
+      for (const s of w.stages) {
+        if ((progress.stageStars[`${w.id}:${s.num}`] || 0) < 3) {
+          return { world: w, stage: s };
+        }
       }
     }
     return { world: WORLDS[5], stage: WORLDS[5].stages[0] };
